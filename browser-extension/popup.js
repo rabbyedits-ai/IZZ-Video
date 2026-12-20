@@ -28,67 +28,67 @@ const SITE_PROFILES = {
     label: "YouTube",
     hasNative: true,
     supportsPlayerBar: true,
-    desc: "Watch: sits inside Like / Share pill row. Shorts: sits in vertical rail without covering video."
+    desc: "Watch: landscape Apple Glass pill in Like/Share bar. Shorts: vertical capsule on right rail."
   },
   facebook: {
     label: "Facebook",
     hasNative: true,
     supportsPlayerBar: false,
-    desc: "Reels: sits cleanly above Like on right rail. Feed / Watch: sits in Like / Comment / Share bar."
+    desc: "Reels: vertical Apple Glass pill on right rail. Feed / Watch: horizontal action bar."
   },
   instagram: {
     label: "Instagram",
     hasNative: true,
     supportsPlayerBar: false,
-    desc: "Reels: matches clean outline icon in right rail. Feed / Posts: sits beside Save / Share."
+    desc: "Reels: vertical Apple Glass pill on right rail. Feed / Posts: inline next to Save."
   },
   x: {
     label: "X",
     hasNative: true,
     supportsPlayerBar: false,
-    desc: "Placed seamlessly inside each video tweet's action group beside Bookmark & Share."
+    desc: "Inline Apple Glass pill inside each video tweet's action bar."
   },
   tiktok: {
     label: "TikTok",
     hasNative: true,
     supportsPlayerBar: false,
-    desc: "Placed natively at the top of TikTok's right-side circular action stack."
+    desc: "Slim vertical Apple Glass pill above Like on TikTok's right-hand rail."
   },
   threads: {
     label: "Threads",
     hasNative: true,
     supportsPlayerBar: false,
-    desc: "Placed cleanly inside Threads post action bar beside Share."
+    desc: "Clean translucent Apple Glass pill inside Threads post action bar."
   },
   reddit: {
     label: "Reddit",
     hasNative: true,
     supportsPlayerBar: false,
-    desc: "Placed inline in video post action bar beside Comments & Share."
+    desc: "Inline Apple Glass pill in video post action row beside Comments & Share."
   },
   linkedin: {
     label: "LinkedIn",
     hasNative: true,
     supportsPlayerBar: false,
-    desc: "Placed inline in post social bar beside Like, Comment & Send."
+    desc: "Inline Apple Glass pill in post social bar beside Like & Send."
   },
   vimeo: {
     label: "Vimeo",
     hasNative: true,
     supportsPlayerBar: false,
-    desc: "Placed natively in Vimeo's below-player action bar."
+    desc: "Landscape Apple Glass pill in Vimeo's below-player action bar."
   },
   twitch: {
     label: "Twitch",
     hasNative: true,
     supportsPlayerBar: false,
-    desc: "Placed cleanly beside Channel Share / Clip bar below video."
+    desc: "Clean Apple Glass pill beside Channel Share / Clip bar below video."
   },
   generic: {
     label: "Website",
     hasNative: false,
     supportsPlayerBar: false,
-    desc: "Docks cleanly above top-right video edge to avoid blocking video content."
+    desc: "Docks cleanly outside video top-right edge with zero player overlap."
   }
 };
 

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "IZZ Video — Connect Video Companion",
-  "version": "2.1.0",
-  "description": "Site-native Connect Video integration for YouTube, Facebook, Instagram, X, TikTok & Web — connects silently to IZZ Video Menu Bar.",
+  "version": "2.2.0",
+  "description": "Apple Liquid Glass Connect Video companion for YouTube, Instagram, Facebook, TikTok, X & Web — zero video overlap.",
   "permissions": [
     "activeTab",
     "contextMenus",

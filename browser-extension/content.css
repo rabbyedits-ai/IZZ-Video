@@ -1,4 +1,4 @@
-/* ==================== IZZ VIDEO — SITE-NATIVE ADAPTER STYLES ==================== */
+/* ==================== IZZ VIDEO v2.2 — APPLE LIQUID GLASS TEXT-ONLY SITE ADAPTERS ==================== */
 
 #izzvideo-edge-dock-host {
   all: initial;
@@ -21,603 +21,159 @@
   pointer-events: auto;
 }
 
-/* ---------- 1. YouTube Watch Pill (#actions Like/Share Row) ---------- */
-.izz-yt-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  margin-left: 8px;
-  border-radius: 18px;
-  font-family: "Roboto", "YouTube Sans", Arial, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 36px;
-  overflow: hidden;
-  flex-shrink: 0;
-  vertical-align: middle;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.izz-yt-pill[data-izz-theme="dark"] {
-  background-color: rgba(255, 255, 255, 0.10);
-  color: #f1f1f1;
-}
-
-.izz-yt-pill[data-izz-theme="light"] {
-  background-color: rgba(0, 0, 0, 0.05);
-  color: #0f0f0f;
-}
-
-.izz-yt-pill button {
+/* ---------- Shared Apple Liquid Glass Pill Foundation ---------- */
+.izz-glass-pill {
   all: unset;
   box-sizing: border-box;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  color: inherit;
-  font: inherit;
-  transition: background-color 0.12s ease, color 0.12s ease;
-}
-
-.izz-yt-pill-main {
-  gap: 6px;
-  padding: 0 12px 0 12px;
-}
-
-.izz-yt-pill[data-izz-theme="dark"] .izz-yt-pill-main:hover,
-.izz-yt-pill[data-izz-theme="dark"] .izz-yt-pill-chev:hover {
-  background-color: rgba(255, 255, 255, 0.20);
-}
-
-.izz-yt-pill[data-izz-theme="light"] .izz-yt-pill-main:hover,
-.izz-yt-pill[data-izz-theme="light"] .izz-yt-pill-chev:hover {
-  background-color: rgba(0, 0, 0, 0.10);
-}
-
-.izz-yt-pill-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.izz-yt-pill-label {
-  white-space: nowrap;
-}
-
-.izz-state-dot {
-  width: 0;
-  height: 6px;
-  margin-left: -4px;
-  border-radius: 999px;
-  background: transparent;
-  opacity: 0;
-  transition: width 0.14s ease, margin-left 0.14s ease, opacity 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-.izz-yt-pill:hover .izz-state-dot,
-.izz-yt-pill[data-izz-state="active"] .izz-state-dot,
-.izz-yt-pill[data-izz-state="sending"] .izz-state-dot,
-.izz-yt-pill[data-izz-state="success"] .izz-state-dot {
-  width: 6px;
-  margin-left: 0;
-  opacity: 1;
-}
-
-.izz-yt-pill:hover .izz-state-dot {
-  background: #FD4607;
-  box-shadow: 0 0 6px rgba(253, 70, 7, 0.85);
-}
-
-.izz-yt-pill[data-izz-state="active"] .izz-state-dot,
-.izz-yt-pill[data-izz-state="sending"] .izz-state-dot {
-  background: #FD4607;
-  box-shadow: 0 0 8px rgba(253, 70, 7, 0.95);
-}
-
-.izz-yt-pill[data-izz-state="success"] .izz-state-dot,
-.izz-yt-pill[data-izz-state="success"] .izz-yt-pill-icon {
-  color: #34D399;
-}
-
-.izz-yt-pill[data-izz-state="success"] .izz-state-dot {
-  background: #34D399;
-  box-shadow: 0 0 7px rgba(52, 211, 153, 0.9);
-}
-
-.izz-yt-pill-sep {
-  width: 1px;
-  height: 22px;
-  background: currentColor;
-  opacity: 0.18;
-}
-
-.izz-yt-pill-chev {
-  width: 28px;
-  padding-right: 2px;
-}
-
-/* ---------- 1b. YouTube Player Control Bar (.ytp-right-controls) ---------- */
-.ytp-button.izz-yt-player-btn {
   position: relative;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.izz-glass-pill[data-izz-theme="dark"] {
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(0, 0, 0, 0.28);
+  color: rgba(254, 254, 253, 0.92);
+}
+
+.izz-glass-pill[data-izz-theme="light"] {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 14px rgba(0, 0, 0, 0.08);
+  color: rgba(15, 15, 18, 0.90);
+}
+
+.izz-glass-pill:hover {
+  background: rgba(253, 70, 7, 0.18) !important;
+  border-color: rgba(253, 70, 7, 0.36) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(253, 70, 7, 0.20) !important;
+  color: #FEFEFD !important;
+}
+
+.izz-glass-pill[data-izz-theme="light"]:hover {
+  color: #000000 !important;
+}
+
+.izz-glass-pill[data-izz-state="sending"],
+.izz-glass-pill[data-izz-state="active"] {
+  background: rgba(253, 70, 7, 0.22) !important;
+  border-color: rgba(253, 70, 7, 0.55) !important;
+  color: #FF875E !important;
+}
+
+.izz-glass-pill[data-izz-state="success"] {
+  background: rgba(52, 211, 153, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.40) !important;
+  color: #34D399 !important;
+}
+
+.izz-glass-pill[data-izz-state="error"] {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(239, 68, 68, 0.42) !important;
+  color: #FCA5A5 !important;
+}
+
+/* ---------- 1. YouTube Watch — Landscape Text-Only Apple Glass Pill ---------- */
+.izz-yt-landscape {
+  height: 36px;
+  padding: 0 16px;
+  margin-left: 8px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Optional YouTube Player Bottom Dock Mode (.ytp-right-controls) */
+.ytp-button.izz-yt-player-pill {
+  width: auto !important;
+  min-width: 62px;
+  height: 28px !important;
+  margin: 10px 6px 0 0 !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 28px !important;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
   vertical-align: top;
-  color: #ffffff;
 }
 
-.izz-yt-player-inner {
-  position: relative;
-  display: inline-flex;
+/* ---------- 2. Vertical Right-Side Capsule (Instagram Reels, TikTok, Facebook Reels, YT Shorts) ---------- */
+.izz-vertical-wrap {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 100%;
+  margin-bottom: 14px;
+  flex-shrink: 0;
 }
 
-.izz-yt-player-btn:hover {
-  color: #FD4607;
-}
-
-.izz-yt-player-btn[data-izz-state="success"] {
-  color: #34D399;
-}
-
-.izz-yt-player-badge {
-  position: absolute;
-  bottom: 5px;
-  right: 3px;
-  font-size: 9px;
-  font-weight: 800;
+.izz-vertical-pill {
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 34px !important;
+  min-height: 76px;
+  padding: 12px 0 !important;
+  border-radius: 999px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   line-height: 1;
-  color: #FD4607;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
 }
 
-.izz-yt-player-btn[data-izz-state="success"] .izz-yt-player-badge {
-  color: #34D399;
+.izz-vertical-pill:hover {
+  transform: rotate(180deg) scale(1.04);
 }
 
-/* ---------- 1c. YouTube Shorts Vertical Rail ---------- */
-.izz-yt-shorts-wrap {
+/* External Fixed Right-Side Fallback Dock for Instagram/TikTok when DOM rail is detached */
+.izz-right-gutter-host {
+  position: fixed;
+  z-index: 2147483635;
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin-bottom: 14px;
-  font-family: "Roboto", Arial, sans-serif;
 }
 
-.izz-yt-shorts-circle {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  width: 48px;
-  height: 48px;
+/* ---------- 3. Horizontal Feed & Social Action Pills (IG Post, FB Feed, X, Threads, Reddit, LinkedIn, Vimeo, Twitch) ---------- */
+.izz-inline-pill {
+  height: 30px;
+  padding: 0 13px;
   border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.14s ease, transform 0.12s ease, color 0.14s ease;
-}
-
-.izz-yt-shorts-wrap[data-izz-theme="dark"] .izz-yt-shorts-circle {
-  background: rgba(255, 255, 255, 0.12);
-  color: #f1f1f1;
-}
-
-.izz-yt-shorts-wrap[data-izz-theme="light"] .izz-yt-shorts-circle {
-  background: rgba(0, 0, 0, 0.06);
-  color: #0f0f0f;
-}
-
-.izz-yt-shorts-circle:hover {
-  background: rgba(253, 70, 7, 0.85) !important;
-  color: #000000 !important;
-  transform: scale(1.04);
-}
-
-.izz-yt-shorts-wrap[data-izz-state="success"] .izz-yt-shorts-circle {
-  background: rgba(52, 211, 153, 0.24) !important;
-  color: #34D399 !important;
-}
-
-.izz-yt-shorts-label {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  text-align: center;
-  color: inherit;
-}
-
-.izz-yt-shorts-wrap[data-izz-theme="dark"] .izz-yt-shorts-label {
-  color: #f1f1f1;
-}
-
-/* ---------- 2. Facebook Reels Rail & Feed Bar ---------- */
-.izz-fb-reel-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin-bottom: 14px;
-  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
-}
-
-.izz-fb-reel-circle {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  width: 42px;
-  height: 42px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.14s ease, transform 0.12s ease, color 0.14s ease;
-}
-
-.izz-fb-reel-wrap[data-izz-theme="dark"] .izz-fb-reel-circle {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  backdrop-filter: blur(8px);
-}
-
-.izz-fb-reel-wrap[data-izz-theme="light"] .izz-fb-reel-circle {
-  background: rgba(0, 0, 0, 0.08);
-  color: #1c1e21;
-}
-
-.izz-fb-reel-circle:hover {
-  background: #FD4607 !important;
-  color: #000000 !important;
-  transform: scale(1.05);
-}
-
-.izz-fb-reel-wrap[data-izz-state="success"] .izz-fb-reel-circle {
-  background: rgba(52, 211, 153, 0.25) !important;
-  color: #34D399 !important;
-}
-
-.izz-fb-reel-label {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 15px;
-  letter-spacing: 0.01em;
-  text-align: center;
-}
-
-.izz-fb-reel-wrap[data-izz-theme="dark"] .izz-fb-reel-label {
-  color: #e4e6eb;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
-}
-
-.izz-fb-reel-wrap[data-izz-theme="light"] .izz-fb-reel-label {
-  color: #1c1e21;
-}
-
-.izz-fb-feed-btn {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 6px;
-  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  transition: background-color 0.12s ease, color 0.12s ease;
-}
-
-.izz-fb-feed-btn[data-izz-theme="dark"] {
-  color: #b0b3b8;
-}
-
-.izz-fb-feed-btn[data-izz-theme="dark"]:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #FD4607;
-}
-
-.izz-fb-feed-btn[data-izz-theme="light"] {
-  color: #65676b;
-}
-
-.izz-fb-feed-btn[data-izz-theme="light"]:hover {
-  background: rgba(0, 0, 0, 0.05);
-  color: #FD4607;
-}
-
-.izz-fb-feed-btn[data-izz-state="success"] {
-  color: #34D399 !important;
-}
-
-/* ---------- 3. Instagram Reels Stack & Post Bar ---------- */
-.izz-ig-rail-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 14px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-.izz-ig-rail-btn {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 4px 6px;
-  border-radius: 8px;
-  transition: opacity 0.12s ease, transform 0.12s ease, color 0.14s ease;
-}
-
-.izz-ig-rail-wrap[data-izz-theme="dark"] .izz-ig-rail-btn {
-  color: #f5f5f5;
-}
-
-.izz-ig-rail-wrap[data-izz-theme="light"] .izz-ig-rail-btn {
-  color: #000000;
-}
-
-.izz-ig-rail-btn:hover {
-  color: #FD4607 !important;
-  transform: scale(1.06);
-}
-
-.izz-ig-rail-wrap[data-izz-state="success"] .izz-ig-rail-btn {
-  color: #34D399 !important;
-}
-
-.izz-ig-rail-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-}
-
-.izz-ig-rail-label {
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 13px;
-  text-align: center;
-}
-
-.izz-ig-feed-btn {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px;
-  border-radius: 999px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  transition: opacity 0.12s ease, color 0.14s ease, transform 0.12s ease;
-}
-
-.izz-ig-feed-btn[data-izz-theme="dark"] {
-  color: #f5f5f5;
-}
-
-.izz-ig-feed-btn[data-izz-theme="light"] {
-  color: #262626;
-}
-
-.izz-ig-feed-btn:hover {
-  color: #FD4607 !important;
-  transform: scale(1.06);
-}
-
-.izz-ig-feed-btn[data-izz-state="success"] {
-  color: #34D399 !important;
-}
-
-.izz-ig-feed-status {
-  font-size: 11px;
-  font-weight: 700;
-}
-
-/* ---------- 4. X / Twitter Tweet Group ---------- */
-.izz-x-wrap {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 2px;
-}
-
-.izz-x-btn {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-family: "TwitterChirp", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 13px;
-  color: #71767b;
-  transition: color 0.14s ease;
-}
-
-.izz-x-halo {
-  width: 34.75px;
-  height: 34.75px;
-  border-radius: 9999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.14s ease, color 0.14s ease;
-}
-
-.izz-x-btn:hover {
-  color: #FD4607;
-}
-
-.izz-x-btn:hover .izz-x-halo {
-  background-color: rgba(253, 70, 7, 0.12);
-}
-
-.izz-x-wrap[data-izz-state="success"] .izz-x-btn {
-  color: #34D399;
-}
-
-.izz-x-status {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* ---------- 5. TikTok Vertical Action Column ---------- */
-.izz-tt-btn {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin-bottom: 10px;
-  font-family: "TikTokFont", Arial, sans-serif;
-}
-
-.izz-tt-circle {
-  width: 48px;
-  height: 48px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.14s ease, transform 0.12s ease, color 0.14s ease;
-}
-
-.izz-tt-btn[data-izz-theme="dark"] .izz-tt-circle {
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.izz-tt-btn[data-izz-theme="light"] .izz-tt-circle {
-  background: rgba(22, 24, 35, 0.06);
-  color: rgb(22, 24, 35);
-}
-
-.izz-tt-btn:hover .izz-tt-circle {
-  background: #FD4607 !important;
-  color: #000000 !important;
-  transform: scale(1.05);
-}
-
-.izz-tt-btn[data-izz-state="success"] .izz-tt-circle {
-  background: rgba(52, 211, 153, 0.25) !important;
-  color: #34D399 !important;
-}
-
-.izz-tt-label {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-}
-
-.izz-tt-btn[data-izz-theme="dark"] .izz-tt-label {
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.izz-tt-btn[data-izz-theme="light"] .izz-tt-label {
-  color: rgba(22, 24, 35, 0.75);
-}
-
-/* ---------- 6. Threads, Reddit, LinkedIn, Vimeo & Twitch ---------- */
-.izz-threads-btn {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 36px;
-  padding: 0 9px;
-  border-radius: 999px;
-  transition: background-color 0.14s ease, color 0.14s ease;
-}
-
-.izz-threads-btn[data-izz-theme="dark"] {
-  color: #f3f5f7;
-}
-
-.izz-threads-btn[data-izz-theme="dark"]:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #FD4607;
-}
-
-.izz-threads-btn[data-izz-theme="light"] {
-  color: #101010;
-}
-
-.izz-threads-btn[data-izz-theme="light"]:hover {
-  background: rgba(0, 0, 0, 0.05);
-  color: #FD4607;
-}
-
-.izz-threads-btn[data-izz-state="success"] {
-  color: #34D399 !important;
-}
-
-.izz-reddit-btn,
-.izz-li-btn,
-.izz-pill-btn {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 12.5px;
   font-weight: 600;
-  transition: background-color 0.14s ease, color 0.14s ease;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.izz-li-btn {
-  border-radius: 6px;
-  height: 38px;
+.izz-inline-pill.izz-compact {
+  height: 26px;
+  padding: 0 11px;
+  font-size: 12px;
 }
 
-.izz-reddit-btn[data-izz-theme="dark"],
-.izz-li-btn[data-izz-theme="dark"],
-.izz-pill-btn[data-izz-theme="dark"] {
-  background: rgba(255, 255, 255, 0.09);
-  color: #f1f3f5;
-}
-
-.izz-reddit-btn[data-izz-theme="light"],
-.izz-li-btn[data-izz-theme="light"],
-.izz-pill-btn[data-izz-theme="light"] {
-  background: rgba(0, 0, 0, 0.06);
-  color: #18181b;
-}
-
-.izz-reddit-btn:hover,
-.izz-li-btn:hover,
-.izz-pill-btn:hover {
-  background: rgba(253, 70, 7, 0.22) !important;
-  color: #FD4607 !important;
-}
-
-.izz-reddit-btn[data-izz-state="success"],
-.izz-li-btn[data-izz-state="success"],
-.izz-pill-btn[data-izz-state="success"] {
-  color: #34D399 !important;
+.izz-inline-pill.izz-yt-height {
+  height: 36px;
+  padding: 0 15px;
+  font-size: 13px;
 }

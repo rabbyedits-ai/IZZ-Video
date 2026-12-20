@@ -27,65 +27,27 @@
     return null;
   }
 
-  function buildWatchPillController(container) {
+  function buildWatchLandscapePill(container) {
     const dark = C.isDarkSurface(container) || document.documentElement.hasAttribute("dark");
-    const wrap = document.createElement("div");
-    wrap.className = "izz-yt-pill";
-    wrap.setAttribute(MARKER_ATTR, "watch-pill");
-    wrap.setAttribute("data-izz-theme", dark ? "dark" : "light");
-
-    const mainBtn = document.createElement("button");
-    mainBtn.type = "button";
-    mainBtn.className = "izz-yt-pill-main";
-    mainBtn.title = "Connect Video to IZZ Video Menu Bar (Right-click for quality presets)";
-
-    const iconSlot = document.createElement("span");
-    iconSlot.className = "izz-yt-pill-icon";
-    iconSlot.appendChild(C.createIcon("download-arrow", { size: 18, strokeWidth: 1.9 }));
-
-    const labelEl = document.createElement("span");
-    labelEl.className = "izz-yt-pill-label";
-    labelEl.textContent = "Connect";
-
-    const stateDot = document.createElement("span");
-    stateDot.className = "izz-state-dot";
-
-    mainBtn.appendChild(iconSlot);
-    mainBtn.appendChild(labelEl);
-    mainBtn.appendChild(stateDot);
-
-    const divider = document.createElement("span");
-    divider.className = "izz-yt-pill-sep";
-
-    const chevBtn = document.createElement("button");
-    chevBtn.type = "button";
-    chevBtn.className = "izz-yt-pill-chev";
-    chevBtn.title = "Presets, Preview & Streams";
-    chevBtn.appendChild(C.createIcon("chevron", { size: 14, strokeWidth: 2 }));
-
-    wrap.appendChild(mainBtn);
-    wrap.appendChild(divider);
-    wrap.appendChild(chevBtn);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "izz-glass-pill izz-yt-landscape";
+    btn.setAttribute(MARKER_ATTR, "watch-pill");
+    btn.setAttribute("data-izz-theme", dark ? "dark" : "light");
+    btn.title = "Connect Video to IZZ Menu Bar (Right-click for quality presets & streams)";
+    btn.textContent = "Connect";
 
     const controller = {
       idleLabel: "Connect",
-      isAlive: () => wrap.isConnected,
+      isAlive: () => btn.isConnected,
       setState(kind, text) {
-        wrap.setAttribute("data-izz-state", kind);
-        labelEl.textContent = text || "Connect";
-        while (iconSlot.firstChild) iconSlot.removeChild(iconSlot.firstChild);
-        iconSlot.appendChild(
-          C.createIcon(kind === "success" ? "check" : "download-arrow", {
-            size: 18,
-            strokeWidth: kind === "success" ? 2.4 : 1.9
-          })
-        );
+        btn.setAttribute("data-izz-state", kind);
+        btn.textContent = text || "Connect";
       }
     };
 
     C.bindInteractiveHandlers({
-      primaryEl: mainBtn,
-      menuTriggerEl: chevBtn,
+      primaryEl: btn,
       siteKey: "youtube",
       videoElResolver: () => document.querySelector("#movie_player video, video.html5-main-video"),
       urlResolver: () => window.location.href,
@@ -93,7 +55,7 @@
       supportsPlayerBar: true
     });
 
-    return wrap;
+    return btn;
   }
 
   function mountWatchActionPill() {
@@ -107,8 +69,7 @@
       return existing;
     }
 
-    const pill = buildWatchPillController(container);
-    // Insert right before Share or native Download if present, or append cleanly alongside buttons
+    const pill = buildWatchLandscapePill(container);
     const shareOrDownload = Array.from(container.children).find((child) => {
       const txt = (child.textContent || "").toLowerCase();
       return txt.includes("download") || child.tagName === "YTD-DOWNLOAD-BUTTON-RENDERER";
@@ -132,26 +93,18 @@
 
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "ytp-button izz-yt-player-btn";
+    btn.className = "ytp-button izz-glass-pill izz-yt-player-pill";
     btn.setAttribute(MARKER_ATTR, "player-btn");
+    btn.setAttribute("data-izz-theme", "dark");
     btn.title = "Connect Video to IZZ Menu Bar (Right-click for quality presets)";
-
-    const inner = document.createElement("span");
-    inner.className = "izz-yt-player-inner";
-    const iconEl = C.createIcon("download-arrow", { size: 22, strokeWidth: 2 });
-    const badgeEl = document.createElement("span");
-    badgeEl.className = "izz-yt-player-badge";
-    inner.appendChild(iconEl);
-    inner.appendChild(badgeEl);
-    btn.appendChild(inner);
+    btn.textContent = "Connect";
 
     const controller = {
-      idleLabel: "",
+      idleLabel: "Connect",
       isAlive: () => btn.isConnected,
       setState(kind, text) {
         btn.setAttribute("data-izz-state", kind);
-        badgeEl.textContent =
-          kind === "active" || kind === "sending" ? text : kind === "success" ? "✓" : "";
+        btn.textContent = text || "Connect";
       }
     };
 
@@ -213,45 +166,29 @@
 
     const dark = C.isDarkSurface(activeShort) || document.documentElement.hasAttribute("dark");
     const wrapper = document.createElement("div");
-    wrapper.className = "izz-yt-shorts-wrap";
+    wrapper.className = "izz-vertical-wrap";
     wrapper.setAttribute(MARKER_ATTR, "shorts-btn");
-    wrapper.setAttribute("data-izz-theme", dark ? "dark" : "light");
 
-    const circleBtn = document.createElement("button");
-    circleBtn.type = "button";
-    circleBtn.className = "izz-yt-shorts-circle";
-    circleBtn.title = "Connect Short to IZZ Menu Bar (Right-click for presets)";
+    const pillBtn = document.createElement("button");
+    pillBtn.type = "button";
+    pillBtn.className = "izz-glass-pill izz-vertical-pill";
+    pillBtn.setAttribute("data-izz-theme", dark ? "dark" : "light");
+    pillBtn.title = "Connect Short to IZZ Menu Bar (Right-click for quality presets)";
+    pillBtn.textContent = "Connect";
 
-    const iconSlot = document.createElement("span");
-    iconSlot.className = "izz-yt-shorts-icon";
-    iconSlot.appendChild(C.createIcon("download-arrow", { size: 22, strokeWidth: 2 }));
-    circleBtn.appendChild(iconSlot);
-
-    const caption = document.createElement("span");
-    caption.className = "izz-yt-shorts-label";
-    caption.textContent = "Connect";
-
-    wrapper.appendChild(circleBtn);
-    wrapper.appendChild(caption);
+    wrapper.appendChild(pillBtn);
 
     const controller = {
       idleLabel: "Connect",
       isAlive: () => wrapper.isConnected,
       setState(kind, text) {
-        wrapper.setAttribute("data-izz-state", kind);
-        caption.textContent = text || "Connect";
-        while (iconSlot.firstChild) iconSlot.removeChild(iconSlot.firstChild);
-        iconSlot.appendChild(
-          C.createIcon(kind === "success" ? "check" : "download-arrow", {
-            size: 22,
-            strokeWidth: kind === "success" ? 2.4 : 2
-          })
-        );
+        pillBtn.setAttribute("data-izz-state", kind);
+        pillBtn.textContent = text || "Connect";
       }
     };
 
     C.bindInteractiveHandlers({
-      primaryEl: circleBtn,
+      primaryEl: pillBtn,
       siteKey: "youtube",
       videoElResolver: () => activeShort.querySelector("video"),
       urlResolver: () => resolveShortURL(activeShort),
@@ -287,7 +224,6 @@
         const watchPill = mountWatchActionPill();
         if (watchPill) keep.add(watchPill);
 
-        // When entering fullscreen, also offer unobtrusive player bottom-bar access
         if (document.fullscreenElement) {
           const fsBtn = mountPlayerControlBar();
           if (fsBtn) keep.add(fsBtn);

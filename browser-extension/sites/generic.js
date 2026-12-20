@@ -11,13 +11,7 @@
 
   let hostEl = null;
   let shadowRoot = null;
-  let pillEl = null;
   let mainBtn = null;
-  let chevBtn = null;
-  let closeBtn = null;
-  let dotEl = null;
-  let labelEl = null;
-
   let activeTarget = null;
   let hoveredTarget = null;
   let isPointerInside = false;
@@ -46,114 +40,52 @@
     styleEl.textContent = `
       :host {
         all: initial;
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
       }
-      .pill {
-        display: inline-flex;
-        align-items: center;
-        height: 30px;
-        background: rgba(8, 8, 10, 0.80);
-        backdrop-filter: blur(18px) saturate(160%);
-        -webkit-backdrop-filter: blur(18px) saturate(160%);
-        border: 1px solid rgba(254, 254, 253, 0.18);
-        border-radius: 9px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.56);
-        overflow: hidden;
-        opacity: 0.72;
-        transition: opacity 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-        user-select: none;
-      }
-      .pill:hover, .pill.active {
-        opacity: 1;
-        border-color: rgba(253, 70, 7, 0.82);
-      }
-      button {
+      .glass-btn {
         all: unset;
+        box-sizing: border-box;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        height: 100%;
-        box-sizing: border-box;
-      }
-      .main-btn {
-        gap: 6px;
-        padding: 0 10px;
-        color: #FEFEFD;
-        font-size: 11.5px;
-        font-weight: 700;
-      }
-      .main-btn:hover { background: rgba(253, 70, 7, 0.22); }
-      .dot {
-        width: 7px;
-        height: 7px;
+        height: 30px;
+        padding: 0 14px;
         border-radius: 999px;
-        background: #FD4607;
-        box-shadow: 0 0 8px rgba(253, 70, 7, 0.85);
+        background: rgba(255, 255, 255, 0.085);
+        backdrop-filter: blur(22px) saturate(175%);
+        -webkit-backdrop-filter: blur(22px) saturate(175%);
+        border: 1px solid rgba(254, 254, 253, 0.10);
+        box-shadow: inset 0 1px 0 rgba(254, 254, 253, 0.18), 0 8px 22px rgba(0, 0, 0, 0.35);
+        color: rgba(254, 254, 253, 0.94);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        user-select: none;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
       }
-      .dot.ok {
-        background: #34D399;
-        box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+      .glass-btn:hover,
+      .glass-btn.active {
+        background: rgba(253, 70, 7, 0.22);
+        border-color: rgba(253, 70, 7, 0.45);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 24px rgba(253, 70, 7, 0.24);
+        color: #FEFEFD;
       }
-      .sep {
-        width: 1px;
-        height: 16px;
-        background: rgba(254, 254, 253, 0.15);
+      .glass-btn.ok {
+        background: rgba(52, 211, 153, 0.18);
+        border-color: rgba(52, 211, 153, 0.45);
+        color: #34D399;
       }
-      .chev-btn {
-        width: 24px;
-        color: rgba(254, 254, 253, 0.72);
-      }
-      .chev-btn:hover { color: #FEFEFD; background: rgba(255, 255, 255, 0.10); }
-      .close-btn {
-        width: 22px;
-        font-size: 13px;
-        color: rgba(254, 254, 253, 0.56);
-      }
-      .close-btn:hover { color: #FEFEFD; background: rgba(255, 255, 255, 0.10); }
     `;
-
-    pillEl = document.createElement("div");
-    pillEl.className = "pill";
 
     mainBtn = document.createElement("button");
     mainBtn.type = "button";
-    mainBtn.className = "main-btn";
-    mainBtn.title = "Connect Video to IZZ Menu Bar (Right-click for presets & options)";
-
-    dotEl = document.createElement("span");
-    dotEl.className = "dot";
-    labelEl = document.createElement("span");
-    labelEl.textContent = "Connect Video";
-    mainBtn.appendChild(dotEl);
-    mainBtn.appendChild(labelEl);
-
-    const sep1 = document.createElement("span");
-    sep1.className = "sep";
-
-    chevBtn = document.createElement("button");
-    chevBtn.type = "button";
-    chevBtn.className = "chev-btn";
-    chevBtn.title = "Quality Presets & Site Settings";
-    chevBtn.appendChild(C.createIcon("chevron", { size: 12, strokeWidth: 2 }));
-
-    const sep2 = document.createElement("span");
-    sep2.className = "sep";
-
-    closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.className = "close-btn";
-    closeBtn.title = "Hide on this page";
-    closeBtn.textContent = "×";
-
-    pillEl.appendChild(mainBtn);
-    pillEl.appendChild(sep1);
-    pillEl.appendChild(chevBtn);
-    pillEl.appendChild(sep2);
-    pillEl.appendChild(closeBtn);
+    mainBtn.className = "glass-btn";
+    mainBtn.title = "Connect Video to IZZ Menu Bar (Right-click for quality presets & site options)";
+    mainBtn.textContent = "Connect";
 
     shadowRoot.appendChild(styleEl);
-    shadowRoot.appendChild(pillEl);
+    shadowRoot.appendChild(mainBtn);
 
     hostEl.addEventListener("mouseenter", () => {
       isPointerInside = true;
@@ -163,18 +95,17 @@
     });
 
     const controller = {
-      idleLabel: "Connect Video",
+      idleLabel: "Connect",
       isAlive: () => Boolean(hostEl && hostEl.isConnected),
       setState(kind, text) {
-        labelEl.textContent = text || "Connect Video";
-        dotEl.classList.toggle("ok", kind === "success");
-        pillEl.classList.toggle("active", kind === "active" || kind === "sending" || kind === "success");
+        mainBtn.textContent = text || "Connect";
+        mainBtn.classList.toggle("active", kind === "active" || kind === "sending");
+        mainBtn.classList.toggle("ok", kind === "success");
       }
     };
 
     C.bindInteractiveHandlers({
       primaryEl: mainBtn,
-      menuTriggerEl: chevBtn,
       siteKey: siteKey || C.siteKeyForHost(),
       videoElResolver: () => activeTarget || hoveredTarget,
       urlResolver: () => {
@@ -183,12 +114,6 @@
         return window.location.href;
       },
       controller
-    });
-
-    closeBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      dismissedForURL = window.location.href;
-      hide();
     });
 
     (document.fullscreenElement || document.documentElement).appendChild(hostEl);
@@ -286,16 +211,18 @@
     hoveredTarget = candidate;
     ensureEdgeDock(siteKey);
 
-    // Prefer docking OUTSIDE above the top-right edge when >= 40px headroom exists
-    // so zero video pixels are obstructed. Fall back to tucked inside edge on fullscreen/flush videos.
-    const preferOutsideAbove = !document.fullscreenElement && rect.top >= 40;
-    const targetTop = preferOutsideAbove
-      ? rect.top - 36
-      : Math.min(Math.max(rect.top + 10, 10), window.innerHeight - 48);
+    // Strictly stay outside the video canvas: prefer right above top-right, or right-below if top is flush
+    const canPlaceAbove = !document.fullscreenElement && rect.top >= 40;
+    const canPlaceBelow = !document.fullscreenElement && window.innerHeight - rect.bottom >= 42;
+    const targetTop = canPlaceAbove
+      ? rect.top - 38
+      : canPlaceBelow
+      ? rect.bottom + 8
+      : Math.max(10, window.innerHeight - 44);
 
     const rightOffset = Math.min(
       Math.max(window.innerWidth - rect.right + 4, 12),
-      window.innerWidth - 190
+      window.innerWidth - 130
     );
 
     hostEl.style.top = `${Math.round(targetTop)}px`;

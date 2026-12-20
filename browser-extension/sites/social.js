@@ -9,7 +9,6 @@
     for (const el of document.querySelectorAll(sel)) {
       if (!keepSet.has(el)) el.remove();
     }
-    // Also clean inside shreddit-post shadow roots on Reddit if present
     if (!targetKey || targetKey === "reddit") {
       for (const post of document.querySelectorAll("shreddit-post")) {
         if (!post.shadowRoot) continue;
@@ -49,41 +48,21 @@
       }
 
       const dark = C.isDarkSurface(actionGroup);
-      const wrap = document.createElement("div");
-      wrap.className = "izz-x-wrap";
-      wrap.setAttribute(MARKER_ATTR, "x");
-      wrap.setAttribute("data-izz-theme", dark ? "dark" : "light");
-
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "izz-x-btn";
+      btn.className = "izz-glass-pill izz-inline-pill izz-compact";
+      btn.setAttribute(MARKER_ATTR, "x");
+      btn.setAttribute("data-izz-theme", dark ? "dark" : "light");
+      btn.style.marginLeft = "4px";
       btn.title = "Connect Video to IZZ Menu Bar (Right-click for quality presets)";
-
-      const halo = document.createElement("span");
-      halo.className = "izz-x-halo";
-      halo.appendChild(C.createIcon("x-connect", { size: 18, strokeWidth: 1.9 }));
-
-      const statusText = document.createElement("span");
-      statusText.className = "izz-x-status";
-
-      btn.appendChild(halo);
-      btn.appendChild(statusText);
-      wrap.appendChild(btn);
+      btn.textContent = "Connect";
 
       const controller = {
-        idleLabel: "",
-        isAlive: () => wrap.isConnected,
+        idleLabel: "Connect",
+        isAlive: () => btn.isConnected,
         setState(kind, text) {
-          wrap.setAttribute("data-izz-state", kind);
-          statusText.textContent =
-            kind === "active" || kind === "sending" ? text : kind === "success" ? "✓" : "";
-          while (halo.firstChild) halo.removeChild(halo.firstChild);
-          halo.appendChild(
-            C.createIcon(kind === "success" ? "check" : "x-connect", {
-              size: 18,
-              strokeWidth: kind === "success" ? 2.4 : 1.9
-            })
-          );
+          btn.setAttribute("data-izz-state", kind);
+          btn.textContent = text || "Connect";
         }
       };
 
@@ -95,13 +74,13 @@
         controller
       });
 
-      actionGroup.appendChild(wrap);
-      keep.add(wrap);
+      actionGroup.appendChild(btn);
+      keep.add(btn);
     }
     return keep.size > 0;
   }
 
-  /* ==================== TIKTOK ==================== */
+  /* ==================== TIKTOK (VERTICAL RIGHT RAIL) ==================== */
   function resolveTikTokURL(scope) {
     if (/\/video\/\d+/.test(window.location.pathname)) {
       return window.location.href;
@@ -111,6 +90,59 @@
       return C.toAbsoluteURL(link.getAttribute("href"));
     }
     return window.location.href;
+  }
+
+  function findTikTokActionRail(video, scope) {
+    const likeIcon = scope?.querySelector(
+      "[data-e2e='like-icon'], [data-e2e='browse-like-icon'], span[data-e2e*='like']"
+    );
+    const likeBtn =
+      likeIcon?.closest("button") || scope?.querySelector("button[aria-label*='like' i]");
+    if (likeBtn?.parentElement && C.isElementVisible(likeBtn.parentElement, 30, 60)) {
+      return { mode: "dom", rail: likeBtn.parentElement, onDark: C.isDarkSurface(likeBtn.parentElement) };
+    }
+
+    const vRect = video.getBoundingClientRect();
+    const candidates = [];
+    for (const b of document.querySelectorAll("button, [role='button']")) {
+      if (b.closest(`[${MARKER_ATTR}]`)) continue;
+      if (!C.isElementVisible(b, 24, 24)) continue;
+      const r = b.getBoundingClientRect();
+      if (r.left >= vRect.right - 28 && r.left <= vRect.right + 200 && r.top >= vRect.top - 40 && r.bottom <= vRect.bottom + 80) {
+        candidates.push({ el: b, rect: r });
+      }
+    }
+
+    if (candidates.length >= 2) {
+      candidates.sort((a, b) => a.rect.top - b.rect.top);
+      let railParent = candidates[0].el.parentElement;
+      for (let d = 0; d < 8 && railParent; d++) {
+        if (railParent.contains(candidates[1].el)) {
+          const directFirst = Array.from(railParent.children).find((ch) => ch.contains(candidates[0].el));
+          if (directFirst) {
+            return { mode: "dom", rail: railParent, beforeChild: directFirst, onDark: C.isDarkSurface(railParent) };
+          }
+        }
+        railParent = railParent.parentElement;
+      }
+
+      return {
+        mode: "gutter",
+        left: Math.round(Math.max(vRect.right + 14, candidates[0].rect.left + 8)),
+        top: Math.round(Math.max(24, candidates[0].rect.top - 94)),
+        onDark: C.isDarkSurface(document.body)
+      };
+    }
+
+    if (vRect.height > vRect.width && window.innerWidth - vRect.right >= 52) {
+      return {
+        mode: "gutter",
+        left: Math.round(vRect.right + 14),
+        top: Math.round(Math.min(Math.max(vRect.top + vRect.height * 0.25, 72), window.innerHeight - 140)),
+        onDark: C.isDarkSurface(document.body)
+      };
+    }
+    return null;
   }
 
   function updateTikTok(keep) {
@@ -123,68 +155,90 @@
         video.closest("[class*='DivItemContainer']") ||
         video.closest("[class*='DivVideoCardContainer']") ||
         video.parentElement?.parentElement?.parentElement;
-      if (!container) continue;
 
-      const likeIcon = container.querySelector(
-        "[data-e2e='like-icon'], [data-e2e='browse-like-icon'], span[data-e2e*='like']"
-      );
-      const likeBtn = likeIcon?.closest("button") || container.querySelector("button[aria-label*='like' i]");
-      const actionBar =
-        likeBtn?.parentElement ||
-        container.querySelector("[class*='DivActionItemContainer'], [class*='ActionBar']");
-      if (!actionBar || !C.isElementVisible(actionBar, 30, 60)) continue;
+      const railInfo = findTikTokActionRail(video, container);
+      if (!railInfo) continue;
 
-      const existing = actionBar.querySelector(`[${MARKER_ATTR}="tiktok"]`);
-      if (existing) {
-        keep.add(existing);
-        continue;
-      }
-
-      const dark = C.isDarkSurface(actionBar);
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "izz-tt-btn";
-      btn.setAttribute(MARKER_ATTR, "tiktok");
-      btn.setAttribute("data-izz-theme", dark ? "dark" : "light");
-      btn.title = "Connect Video to IZZ Menu Bar (Right-click for quality presets)";
-
-      const circle = document.createElement("span");
-      circle.className = "izz-tt-circle";
-      circle.appendChild(C.createIcon("download-arrow", { size: 21, strokeWidth: 2.1 }));
-
-      const countEl = document.createElement("strong");
-      countEl.className = "izz-tt-label";
-      countEl.textContent = "Connect";
-
-      btn.appendChild(circle);
-      btn.appendChild(countEl);
-
-      const controller = {
-        idleLabel: "Connect",
-        isAlive: () => btn.isConnected,
-        setState(kind, text) {
-          btn.setAttribute("data-izz-state", kind);
-          countEl.textContent = text || "Connect";
-          while (circle.firstChild) circle.removeChild(circle.firstChild);
-          circle.appendChild(
-            C.createIcon(kind === "success" ? "check" : "download-arrow", {
-              size: 21,
-              strokeWidth: kind === "success" ? 2.5 : 2.1
-            })
-          );
+      if (railInfo.mode === "dom") {
+        const existing = railInfo.rail.querySelector(`[${MARKER_ATTR}="tiktok"]`);
+        if (existing) {
+          keep.add(existing);
+          continue;
         }
-      };
 
-      C.bindInteractiveHandlers({
-        primaryEl: btn,
-        siteKey: "tiktok",
-        videoElResolver: () => video,
-        urlResolver: () => resolveTikTokURL(container),
-        controller
-      });
+        const wrap = document.createElement("div");
+        wrap.className = "izz-vertical-wrap";
+        wrap.setAttribute(MARKER_ATTR, "tiktok");
 
-      actionBar.insertBefore(btn, actionBar.firstChild);
-      keep.add(btn);
+        const pillBtn = document.createElement("button");
+        pillBtn.type = "button";
+        pillBtn.className = "izz-glass-pill izz-vertical-pill";
+        pillBtn.setAttribute("data-izz-theme", railInfo.onDark ? "dark" : "light");
+        pillBtn.title = "Connect TikTok to IZZ Menu Bar (Right-click for quality presets)";
+        pillBtn.textContent = "Connect";
+        wrap.appendChild(pillBtn);
+
+        const controller = {
+          idleLabel: "Connect",
+          isAlive: () => wrap.isConnected,
+          setState(kind, text) {
+            pillBtn.setAttribute("data-izz-state", kind);
+            pillBtn.textContent = text || "Connect";
+          }
+        };
+
+        C.bindInteractiveHandlers({
+          primaryEl: pillBtn,
+          siteKey: "tiktok",
+          videoElResolver: () => video,
+          urlResolver: () => resolveTikTokURL(container),
+          controller
+        });
+
+        railInfo.rail.insertBefore(wrap, railInfo.beforeChild || railInfo.rail.firstChild);
+        keep.add(wrap);
+      } else {
+        let gutter = document.querySelector(`.izz-right-gutter-host[${MARKER_ATTR}="tiktok"]`);
+        if (gutter) {
+          gutter.style.left = `${railInfo.left}px`;
+          gutter.style.top = `${railInfo.top}px`;
+          keep.add(gutter);
+        } else {
+          gutter = document.createElement("div");
+          gutter.className = "izz-right-gutter-host";
+          gutter.setAttribute(MARKER_ATTR, "tiktok");
+          gutter.style.left = `${railInfo.left}px`;
+          gutter.style.top = `${railInfo.top}px`;
+
+          const pillBtn = document.createElement("button");
+          pillBtn.type = "button";
+          pillBtn.className = "izz-glass-pill izz-vertical-pill";
+          pillBtn.setAttribute("data-izz-theme", railInfo.onDark ? "dark" : "light");
+          pillBtn.title = "Connect TikTok to IZZ Menu Bar (Right-click for quality presets)";
+          pillBtn.textContent = "Connect";
+          gutter.appendChild(pillBtn);
+
+          const controller = {
+            idleLabel: "Connect",
+            isAlive: () => gutter.isConnected,
+            setState(kind, text) {
+              pillBtn.setAttribute("data-izz-state", kind);
+              pillBtn.textContent = text || "Connect";
+            }
+          };
+
+          C.bindInteractiveHandlers({
+            primaryEl: pillBtn,
+            siteKey: "tiktok",
+            videoElResolver: () => video,
+            urlResolver: () => resolveTikTokURL(container),
+            controller
+          });
+
+          (document.fullscreenElement || document.documentElement).appendChild(gutter);
+          keep.add(gutter);
+        }
+      }
     }
     return keep.size > 0;
   }
@@ -247,24 +301,19 @@
       const dark = C.isDarkSurface(bar);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "izz-threads-btn";
+      btn.className = "izz-glass-pill izz-inline-pill izz-compact";
       btn.setAttribute(MARKER_ATTR, "threads");
       btn.setAttribute("data-izz-theme", dark ? "dark" : "light");
+      btn.style.marginLeft = "6px";
       btn.title = "Connect Video to IZZ Menu Bar (Right-click for presets)";
-
-      const icon = C.createIcon("hairline-connect", { size: 19, strokeWidth: 1.85 });
-      const status = document.createElement("span");
-      status.className = "izz-threads-status";
-      btn.appendChild(icon);
-      btn.appendChild(status);
+      btn.textContent = "Connect";
 
       const controller = {
-        idleLabel: "",
+        idleLabel: "Connect",
         isAlive: () => btn.isConnected,
         setState(kind, text) {
           btn.setAttribute("data-izz-state", kind);
-          status.textContent =
-            kind === "active" || kind === "sending" ? text : kind === "success" ? "✓" : "";
+          btn.textContent = text || "Connect";
         }
       };
 
@@ -315,18 +364,23 @@
         const st = document.createElement("style");
         st.id = "izz-reddit-shadow-style";
         st.textContent = `
-          .izz-reddit-btn {
+          .izz-glass-pill {
             all: unset; box-sizing: border-box; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 6px;
-            height: 32px; padding: 0 12px; border-radius: 999px;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 12px; font-weight: 600;
-            background: rgba(128, 128, 128, 0.14); color: inherit;
-            transition: background-color 0.14s ease, color 0.14s ease;
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 30px; padding: 0 13px; border-radius: 999px;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+            font-size: 12.5px; font-weight: 600;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(18px) saturate(165%);
+            -webkit-backdrop-filter: blur(18px) saturate(165%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            color: inherit;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
           }
-          .izz-reddit-btn:hover { background: rgba(253, 70, 7, 0.22); color: #FD4607; }
-          .izz-reddit-btn[data-izz-state="success"] { color: #34D399; }
-          .izz-reddit-btn[data-izz-state="active"] { color: #FD4607; }
+          .izz-glass-pill:hover { background: rgba(253, 70, 7, 0.20); border-color: rgba(253, 70, 7, 0.40); }
+          .izz-glass-pill[data-izz-state="success"] { color: #34D399; border-color: rgba(52, 211, 153, 0.40); }
+          .izz-glass-pill[data-izz-state="active"] { color: #FF875E; border-color: rgba(253, 70, 7, 0.55); }
         `;
         post.shadowRoot.appendChild(st);
       }
@@ -340,23 +394,18 @@
       const dark = C.isDarkSurface(post);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "izz-reddit-btn";
+      btn.className = "izz-glass-pill izz-inline-pill";
       btn.setAttribute(MARKER_ATTR, "reddit");
       btn.setAttribute("data-izz-theme", dark ? "dark" : "light");
       btn.title = "Connect Video to IZZ Menu Bar (Right-click for quality presets)";
-
-      const icon = C.createIcon("download-arrow", { size: 16, strokeWidth: 2 });
-      const label = document.createElement("span");
-      label.textContent = "Connect";
-      btn.appendChild(icon);
-      btn.appendChild(label);
+      btn.textContent = "Connect";
 
       const controller = {
         idleLabel: "Connect",
         isAlive: () => btn.isConnected,
         setState(kind, text) {
           btn.setAttribute("data-izz-state", kind);
-          label.textContent = text || "Connect";
+          btn.textContent = text || "Connect";
         }
       };
 
@@ -400,15 +449,11 @@
       const dark = C.isDarkSurface(bar);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "izz-li-btn";
+      btn.className = "izz-glass-pill izz-inline-pill";
       btn.setAttribute(MARKER_ATTR, "linkedin");
       btn.setAttribute("data-izz-theme", dark ? "dark" : "light");
       btn.title = "Connect Video to IZZ Menu Bar";
-
-      btn.appendChild(C.createIcon("download-arrow", { size: 17, strokeWidth: 2 }));
-      const label = document.createElement("span");
-      label.textContent = "Connect";
-      btn.appendChild(label);
+      btn.textContent = "Connect";
 
       const urn = post.getAttribute("data-urn");
       const postURL = () => {
@@ -423,7 +468,7 @@
         isAlive: () => btn.isConnected,
         setState(kind, text) {
           btn.setAttribute("data-izz-state", kind);
-          label.textContent = text || "Connect";
+          btn.textContent = text || "Connect";
         }
       };
 
@@ -456,8 +501,7 @@
       : target;
     if (!mountContainer) return false;
 
-    const marker = siteKey;
-    const existing = mountContainer.querySelector(`[${MARKER_ATTR}="${marker}"]`);
+    const existing = mountContainer.querySelector(`[${MARKER_ATTR}="${siteKey}"]`);
     if (existing) {
       keep.add(existing);
       return true;
@@ -466,22 +510,18 @@
     const dark = C.isDarkSurface(mountContainer);
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "izz-pill-btn";
-    btn.setAttribute(MARKER_ATTR, marker);
+    btn.className = "izz-glass-pill izz-inline-pill";
+    btn.setAttribute(MARKER_ATTR, siteKey);
     btn.setAttribute("data-izz-theme", dark ? "dark" : "light");
     btn.title = "Connect Video to IZZ Menu Bar";
-
-    btn.appendChild(C.createIcon("download-arrow", { size: 16, strokeWidth: 2 }));
-    const label = document.createElement("span");
-    label.textContent = "Connect";
-    btn.appendChild(label);
+    btn.textContent = "Connect";
 
     const controller = {
       idleLabel: "Connect",
       isAlive: () => btn.isConnected,
       setState(kind, text) {
         btn.setAttribute("data-izz-state", kind);
-        label.textContent = text || "Connect";
+        btn.textContent = text || "Connect";
       }
     };
 
