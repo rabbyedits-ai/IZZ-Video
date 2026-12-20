@@ -27,59 +27,37 @@
     return null;
   }
 
-  function buildWatchLandscapePill(container) {
-    const dark = C.isDarkSurface(container) || document.documentElement.hasAttribute("dark");
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "izz-glass-pill izz-yt-landscape";
-    btn.setAttribute(MARKER_ATTR, "watch-pill");
-    btn.setAttribute("data-izz-theme", dark ? "dark" : "light");
-    btn.title = "Connect Video to IZZ Menu Bar (Right-click for quality presets & streams)";
-    btn.textContent = "Connect";
-
-    const controller = {
-      idleLabel: "Connect",
-      isAlive: () => btn.isConnected,
-      setState(kind, text) {
-        btn.setAttribute("data-izz-state", kind);
-        btn.textContent = text || "Connect";
-      }
-    };
-
-    C.bindInteractiveHandlers({
-      primaryEl: btn,
-      siteKey: "youtube",
-      videoElResolver: () => document.querySelector("#movie_player video, video.html5-main-video"),
-      urlResolver: () => window.location.href,
-      controller,
-      supportsPlayerBar: true
-    });
-
-    return btn;
-  }
-
   function mountWatchActionPill() {
     const container = findWatchActionsContainer();
     if (!container) return null;
 
+    const dark = C.isDarkSurface(container) || document.documentElement.hasAttribute("dark");
     let existing = container.querySelector(`[${MARKER_ATTR}="watch-pill"]`);
     if (existing) {
-      const dark = C.isDarkSurface(container) || document.documentElement.hasAttribute("dark");
       existing.setAttribute("data-izz-theme", dark ? "dark" : "light");
       return existing;
     }
 
-    const pill = buildWatchLandscapePill(container);
+    const { shell } = C.createConnectPill({
+      orientation: "landscape",
+      dark,
+      siteKey: "youtube",
+      videoElResolver: () => document.querySelector("#movie_player video, video.html5-main-video"),
+      urlResolver: () => window.location.href,
+      supportsPlayerBar: true
+    });
+    shell.setAttribute(MARKER_ATTR, "watch-pill");
+
     const shareOrDownload = Array.from(container.children).find((child) => {
       const txt = (child.textContent || "").toLowerCase();
       return txt.includes("download") || child.tagName === "YTD-DOWNLOAD-BUTTON-RENDERER";
     });
     if (shareOrDownload) {
-      container.insertBefore(pill, shareOrDownload);
+      container.insertBefore(shell, shareOrDownload);
     } else {
-      container.appendChild(pill);
+      container.appendChild(shell);
     }
-    return pill;
+    return shell;
   }
 
   function mountPlayerControlBar() {
@@ -91,34 +69,19 @@
     let existing = rightControls.querySelector(`[${MARKER_ATTR}="player-btn"]`);
     if (existing) return existing;
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "ytp-button izz-glass-pill izz-yt-player-pill";
-    btn.setAttribute(MARKER_ATTR, "player-btn");
-    btn.setAttribute("data-izz-theme", "dark");
-    btn.title = "Connect Video to IZZ Menu Bar (Right-click for quality presets)";
-    btn.textContent = "Connect";
-
-    const controller = {
-      idleLabel: "Connect",
-      isAlive: () => btn.isConnected,
-      setState(kind, text) {
-        btn.setAttribute("data-izz-state", kind);
-        btn.textContent = text || "Connect";
-      }
-    };
-
-    C.bindInteractiveHandlers({
-      primaryEl: btn,
+    const { shell } = C.createConnectPill({
+      orientation: "landscape",
+      dark: true,
       siteKey: "youtube",
       videoElResolver: () => player.querySelector("video"),
       urlResolver: () => window.location.href,
-      controller,
       supportsPlayerBar: true
     });
+    shell.classList.add("izz-yt-player-dock");
+    shell.setAttribute(MARKER_ATTR, "player-btn");
 
-    rightControls.insertBefore(btn, rightControls.firstChild);
-    return btn;
+    rightControls.insertBefore(shell, rightControls.firstChild);
+    return shell;
   }
 
   function pickActiveShortRenderer() {
@@ -161,40 +124,26 @@
 
     if (!actionsContainer || !C.isElementVisible(actionsContainer, 36, 80)) return null;
 
-    let existing = actionsContainer.querySelector(`[${MARKER_ATTR}="shorts-btn"]`);
-    if (existing) return existing;
-
     const dark = C.isDarkSurface(activeShort) || document.documentElement.hasAttribute("dark");
+    let existing = actionsContainer.querySelector(`[${MARKER_ATTR}="shorts-btn"]`);
+    if (existing) {
+      existing.querySelector(".izz-pill-shell")?.setAttribute("data-izz-theme", dark ? "dark" : "light");
+      return existing;
+    }
+
     const wrapper = document.createElement("div");
     wrapper.className = "izz-vertical-wrap";
     wrapper.setAttribute(MARKER_ATTR, "shorts-btn");
 
-    const pillBtn = document.createElement("button");
-    pillBtn.type = "button";
-    pillBtn.className = "izz-glass-pill izz-vertical-pill";
-    pillBtn.setAttribute("data-izz-theme", dark ? "dark" : "light");
-    pillBtn.title = "Connect Short to IZZ Menu Bar (Right-click for quality presets)";
-    pillBtn.textContent = "Connect";
-
-    wrapper.appendChild(pillBtn);
-
-    const controller = {
-      idleLabel: "Connect",
-      isAlive: () => wrapper.isConnected,
-      setState(kind, text) {
-        pillBtn.setAttribute("data-izz-state", kind);
-        pillBtn.textContent = text || "Connect";
-      }
-    };
-
-    C.bindInteractiveHandlers({
-      primaryEl: pillBtn,
+    const { shell } = C.createConnectPill({
+      orientation: "vertical",
+      dark,
       siteKey: "youtube",
       videoElResolver: () => activeShort.querySelector("video"),
       urlResolver: () => resolveShortURL(activeShort),
-      controller,
       supportsPlayerBar: false
     });
+    wrapper.appendChild(shell);
 
     actionsContainer.insertBefore(wrapper, actionsContainer.firstChild);
     return wrapper;

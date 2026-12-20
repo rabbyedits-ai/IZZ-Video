@@ -1,4 +1,4 @@
-/* ==================== IZZ VIDEO v2.2 — APPLE LIQUID GLASS TEXT-ONLY SITE ADAPTERS ==================== */
+/* ==================== IZZ VIDEO v2.3 — ORIGINAL LOOK + TRANSPARENT APPLE GLASS ==================== */
 
 #izzvideo-edge-dock-host {
   all: initial;
@@ -21,99 +21,147 @@
   pointer-events: auto;
 }
 
-/* ---------- Shared Apple Liquid Glass Pill Foundation ---------- */
-.izz-glass-pill {
+/* ---------- Unified Apple Transparent-Border Glass Pill ("● Connect Video ▾") ---------- */
+.izz-pill-shell {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.izz-pill-shell[data-izz-theme="dark"] {
+  background: rgba(16, 16, 20, 0.32);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  color: rgba(254, 254, 253, 0.94);
+}
+
+.izz-pill-shell[data-izz-theme="light"] {
+  background: rgba(255, 255, 255, 0.44);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  color: rgba(15, 15, 18, 0.92);
+}
+
+.izz-pill-shell:hover {
+  border-color: rgba(253, 70, 7, 0.32);
+}
+
+.izz-pill-shell[data-izz-theme="dark"]:hover {
+  background: rgba(18, 18, 22, 0.56);
+  box-shadow: 0 6px 20px rgba(253, 70, 7, 0.18);
+}
+
+.izz-pill-shell[data-izz-theme="light"]:hover {
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 6px 18px rgba(253, 70, 7, 0.14);
+}
+
+.izz-pill-shell button {
   all: unset;
   box-sizing: border-box;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  user-select: none;
-  -webkit-font-smoothing: antialiased;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
-  backdrop-filter: blur(20px) saturate(175%);
-  -webkit-backdrop-filter: blur(20px) saturate(175%);
-  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  color: inherit;
+  font: inherit;
 }
 
-.izz-glass-pill[data-izz-theme="dark"] {
-  background: rgba(255, 255, 255, 0.075);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(0, 0, 0, 0.28);
-  color: rgba(254, 254, 253, 0.92);
+.izz-pill-main {
+  gap: 7px;
+  white-space: nowrap;
 }
 
-.izz-glass-pill[data-izz-theme="light"] {
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 14px rgba(0, 0, 0, 0.08);
-  color: rgba(15, 15, 18, 0.90);
-}
-
-.izz-glass-pill:hover {
-  background: rgba(253, 70, 7, 0.18) !important;
-  border-color: rgba(253, 70, 7, 0.36) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(253, 70, 7, 0.20) !important;
-  color: #FEFEFD !important;
-}
-
-.izz-glass-pill[data-izz-theme="light"]:hover {
-  color: #000000 !important;
-}
-
-.izz-glass-pill[data-izz-state="sending"],
-.izz-glass-pill[data-izz-state="active"] {
-  background: rgba(253, 70, 7, 0.22) !important;
-  border-color: rgba(253, 70, 7, 0.55) !important;
-  color: #FF875E !important;
-}
-
-.izz-glass-pill[data-izz-state="success"] {
-  background: rgba(52, 211, 153, 0.16) !important;
-  border-color: rgba(52, 211, 153, 0.40) !important;
-  color: #34D399 !important;
-}
-
-.izz-glass-pill[data-izz-state="error"] {
-  background: rgba(239, 68, 68, 0.18) !important;
-  border-color: rgba(239, 68, 68, 0.42) !important;
-  color: #FCA5A5 !important;
-}
-
-/* ---------- 1. YouTube Watch — Landscape Text-Only Apple Glass Pill ---------- */
-.izz-yt-landscape {
-  height: 36px;
-  padding: 0 16px;
-  margin-left: 8px;
+.izz-pill-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
-  font-size: 13.5px;
+  background: #FD4607;
+  box-shadow: 0 0 8px rgba(253, 70, 7, 0.90);
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.izz-pill-shell[data-izz-state="success"] .izz-pill-dot {
+  background: #34D399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.90);
+}
+
+.izz-pill-shell[data-izz-state="error"] .izz-pill-dot {
+  background: #EF4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+}
+
+.izz-pill-text {
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1;
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 
-/* Optional YouTube Player Bottom Dock Mode (.ytp-right-controls) */
-.ytp-button.izz-yt-player-pill {
-  width: auto !important;
-  min-width: 62px;
-  height: 28px !important;
-  margin: 10px 6px 0 0 !important;
-  padding: 0 11px !important;
-  border-radius: 999px !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  line-height: 28px !important;
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  vertical-align: top;
+.izz-pill-chev {
+  opacity: 0.62;
+  font-size: 11px;
+  line-height: 1;
+  border-radius: 999px;
+  transition: opacity 0.14s ease, color 0.14s ease;
 }
 
-/* ---------- 2. Vertical Right-Side Capsule (Instagram Reels, TikTok, Facebook Reels, YT Shorts) ---------- */
+.izz-pill-chev:hover {
+  opacity: 1;
+  color: #FD4607;
+}
+
+/* ---------- Landscape Orientation (YouTube Watch, X, Facebook Feed, Reddit, LinkedIn, Threads, Vimeo, Twitch) ---------- */
+.izz-pill-shell.izz-landscape {
+  flex-direction: row;
+  height: 36px;
+  padding: 0 7px 0 13px;
+  gap: 2px;
+  font-size: 13px;
+  margin-left: 8px;
+}
+
+.izz-pill-shell.izz-landscape .izz-pill-main {
+  height: 100%;
+  padding-right: 4px;
+}
+
+.izz-pill-shell.izz-landscape .izz-pill-chev {
+  width: 22px;
+  height: 26px;
+}
+
+.izz-pill-shell.izz-landscape.izz-compact {
+  height: 28px;
+  padding: 0 5px 0 10px;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.izz-pill-shell.izz-landscape.izz-compact .izz-pill-chev {
+  width: 18px;
+  height: 22px;
+  font-size: 10px;
+}
+
+/* Optional YouTube Player Bottom Control Dock */
+.izz-yt-player-dock.izz-pill-shell.izz-landscape {
+  height: 28px;
+  margin: 10px 6px 0 0;
+  padding: 0 6px 0 10px;
+  font-size: 12px;
+}
+
+/* ---------- Vertical Orientation (Instagram Reels, TikTok, Facebook Reels, YouTube Shorts) ---------- */
 .izz-vertical-wrap {
   display: flex;
   flex-direction: column;
@@ -123,27 +171,35 @@
   flex-shrink: 0;
 }
 
-.izz-vertical-pill {
+.izz-pill-shell.izz-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
   width: 30px !important;
   min-width: 30px !important;
   max-width: 34px !important;
-  min-height: 76px;
-  padding: 12px 0 !important;
-  border-radius: 999px;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
+  height: auto !important;
+  min-height: 112px;
+  padding: 12px 0 8px !important;
+  gap: 4px;
   font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  white-space: nowrap;
 }
 
-.izz-vertical-pill:hover {
-  transform: rotate(180deg) scale(1.04);
+.izz-pill-shell.izz-vertical:hover {
+  transform: rotate(180deg) scale(1.03);
 }
 
-/* External Fixed Right-Side Fallback Dock for Instagram/TikTok when DOM rail is detached */
+.izz-pill-shell.izz-vertical .izz-pill-main {
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.izz-pill-shell.izz-vertical .izz-pill-chev {
+  width: 24px;
+  height: 18px;
+  font-size: 10px;
+}
+
+/* External Right-Side Fallback Dock for Detached Portrait Reels */
 .izz-right-gutter-host {
   position: fixed;
   z-index: 2147483635;
@@ -151,29 +207,4 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-/* ---------- 3. Horizontal Feed & Social Action Pills (IG Post, FB Feed, X, Threads, Reddit, LinkedIn, Vimeo, Twitch) ---------- */
-.izz-inline-pill {
-  height: 30px;
-  padding: 0 13px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.izz-inline-pill.izz-compact {
-  height: 26px;
-  padding: 0 11px;
-  font-size: 12px;
-}
-
-.izz-inline-pill.izz-yt-height {
-  height: 36px;
-  padding: 0 15px;
-  font-size: 13px;
 }

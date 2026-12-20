@@ -72,7 +72,7 @@
     if (aligned.length < 2) return null;
 
     let railParent = aligned[0].el.parentElement;
-    for (let depth = 0; depth < 10 && railParent; depth++) {
+    for (let depth = 0; depth < 12 && railParent; depth++) {
       if (railParent.contains(aligned[1].el)) {
         const directRowChild = Array.from(railParent.children).find((ch) =>
           ch.contains(aligned[0].el)
@@ -138,63 +138,28 @@
     wrap.className = "izz-vertical-wrap";
     wrap.setAttribute(MARKER_ATTR, "reel-btn");
 
-    const pillBtn = document.createElement("button");
-    pillBtn.type = "button";
-    pillBtn.className = "izz-glass-pill izz-vertical-pill";
-    pillBtn.setAttribute("data-izz-theme", railInfo.onDark ? "dark" : "light");
-    pillBtn.title = "Connect Video to IZZ Menu Bar (Right-click for quality presets)";
-    pillBtn.textContent = "Connect";
-
-    wrap.appendChild(pillBtn);
-
-    const controller = {
-      idleLabel: "Connect",
-      isAlive: () => wrap.isConnected,
-      setState(kind, text) {
-        pillBtn.setAttribute("data-izz-state", kind);
-        pillBtn.textContent = text || "Connect";
-      }
-    };
-
-    C.bindInteractiveHandlers({
-      primaryEl: pillBtn,
+    const { shell } = C.createConnectPill({
+      orientation: "vertical",
+      dark: railInfo.onDark,
       siteKey: "facebook",
       videoElResolver: () => video,
-      urlResolver: () => resolveFacebookVideoURL(video),
-      controller
+      urlResolver: () => resolveFacebookVideoURL(video)
     });
-
+    wrap.appendChild(shell);
     return wrap;
   }
 
   function buildFacebookFeedButton(barInfo, video) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "izz-glass-pill izz-inline-pill";
-    btn.setAttribute(MARKER_ATTR, "feed-btn");
-    btn.setAttribute("data-izz-theme", barInfo.onDark ? "dark" : "light");
-    btn.style.marginLeft = "6px";
-    btn.title = "Connect Video to IZZ Menu Bar (Right-click for presets)";
-    btn.textContent = "Connect";
-
-    const controller = {
-      idleLabel: "Connect",
-      isAlive: () => btn.isConnected,
-      setState(kind, text) {
-        btn.setAttribute("data-izz-state", kind);
-        btn.textContent = text || "Connect";
-      }
-    };
-
-    C.bindInteractiveHandlers({
-      primaryEl: btn,
+    const { shell } = C.createConnectPill({
+      orientation: "landscape",
+      compact: true,
+      dark: barInfo.onDark,
       siteKey: "facebook",
       videoElResolver: () => video,
-      urlResolver: () => resolveFacebookVideoURL(video),
-      controller
+      urlResolver: () => resolveFacebookVideoURL(video)
     });
-
-    return btn;
+    shell.setAttribute(MARKER_ATTR, "feed-btn");
+    return shell;
   }
 
   function update(cfg) {
@@ -213,7 +178,7 @@
       if (reelInfo) {
         const existing = reelInfo.rail.querySelector(`[${MARKER_ATTR}="reel-btn"]`);
         if (existing) {
-          existing.querySelector("button")?.setAttribute("data-izz-theme", reelInfo.onDark ? "dark" : "light");
+          existing.querySelector(".izz-pill-shell")?.setAttribute("data-izz-theme", reelInfo.onDark ? "dark" : "light");
           keep.add(existing);
         } else {
           const reelBtn = buildFacebookReelButton(reelInfo, video);

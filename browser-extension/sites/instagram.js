@@ -62,10 +62,6 @@
     return best;
   }
 
-  /**
-   * Document-wide semantic + geometric lookup for Instagram Reels vertical right-hand stack.
-   * Immune to deep React wrappers / portal splits.
-   */
   function findInstagramReelsRail(video) {
     const vRect = video.getBoundingClientRect();
     if (vRect.width < 160 || vRect.height < 240) return null;
@@ -73,7 +69,7 @@
     const seenTargets = new Set();
     const candidates = [];
 
-    for (const node of document.querySelectorAll("svg[aria-label], [role='button'][aria-label], button[aria-label]")) {
+    for (const node of document.querySelectorAll("svg, [role='button'][aria-label], button[aria-label]")) {
       if (node.closest(`[${MARKER_ATTR}]`)) continue;
       const label = labelForNode(node);
       if (!label || !matchesIgLabel(label)) continue;
@@ -83,7 +79,6 @@
       if (!C.isElementVisible(interactive, 14, 14)) continue;
 
       const r = interactive.getBoundingClientRect();
-      // Right-hand rail beside vertical Reel player (strictly outside or right column)
       const onRightColumn = r.left >= vRect.right - 28 && r.left <= vRect.right + 220;
       const inVerticalRange = r.top >= vRect.top - 50 && r.bottom <= vRect.bottom + 90;
       if (onRightColumn && inVerticalRange) {
@@ -101,7 +96,7 @@
 
       if (stacked.length >= 2) {
         let stackParent = stacked[0].el.parentElement;
-        for (let d = 0; d < 12 && stackParent; d++) {
+        for (let d = 0; d < 14 && stackParent; d++) {
           if (stackParent.contains(stacked[1].el)) {
             const firstChild = Array.from(stackParent.children).find((ch) => ch.contains(stacked[0].el));
             const secondChild = Array.from(stackParent.children).find((ch) => ch.contains(stacked[1].el));
@@ -117,23 +112,21 @@
           stackParent = stackParent.parentElement;
         }
 
-        // Detached column fallback still anchors flush above Heart button cleanly outside video
         const topRect = stacked[0].rect;
         return {
           mode: "gutter",
           left: Math.round(Math.max(vRect.right + 14, topRect.left + topRect.width / 2 - 15)),
-          top: Math.round(Math.max(18, topRect.top - 92)),
+          top: Math.round(Math.max(18, topRect.top - 128)),
           onDark: C.isDarkSurface(document.body)
         };
       }
     }
 
-    // Dedicated portrait Reels page fallback: right-side vertical capsule outside Reel edge
     if (/\/(reel|reels)\//.test(window.location.pathname) && vRect.height > vRect.width * 1.15 && window.innerWidth - vRect.right >= 54) {
       return {
         mode: "gutter",
         left: Math.round(vRect.right + 16),
-        top: Math.round(Math.min(Math.max(vRect.top + vRect.height * 0.24, 72), window.innerHeight - 140)),
+        top: Math.round(Math.min(Math.max(vRect.top + vRect.height * 0.22, 64), window.innerHeight - 160)),
         onDark: C.isDarkSurface(document.body)
       };
     }
@@ -141,9 +134,6 @@
     return null;
   }
 
-  /**
-   * Horizontal post action bar (<section> under media inside <article> or modal [role='dialog']).
-   */
   function findInstagramPostBar(video) {
     const scope =
       video.closest("article") ||
@@ -153,7 +143,7 @@
 
     const vRect = video.getBoundingClientRect();
     const btns = [];
-    for (const node of scope.querySelectorAll("button, [role='button'], svg[aria-label]")) {
+    for (const node of scope.querySelectorAll("button, [role='button'], svg")) {
       if (node.closest(`[${MARKER_ATTR}]`)) continue;
       const interactive = node.closest("button, [role='button']") || node;
       if (!C.isElementVisible(interactive, 14, 14)) continue;
@@ -191,68 +181,36 @@
     wrap.className = railInfo.mode === "gutter" ? "izz-right-gutter-host" : "izz-vertical-wrap";
     wrap.setAttribute(MARKER_ATTR, markerValue);
 
-    const pillBtn = document.createElement("button");
-    pillBtn.type = "button";
-    pillBtn.className = "izz-glass-pill izz-vertical-pill";
-    pillBtn.setAttribute("data-izz-theme", railInfo.onDark ? "dark" : "light");
-    pillBtn.title = "Connect Reel to IZZ Menu Bar (Right-click for quality presets)";
-    pillBtn.textContent = "Connect";
+    const { shell } = C.createConnectPill({
+      orientation: "vertical",
+      dark: railInfo.onDark,
+      siteKey: "instagram",
+      videoElResolver: () => video,
+      urlResolver: () => resolveInstagramVideoURL(video)
+    });
 
-    wrap.appendChild(pillBtn);
+    wrap.appendChild(shell);
 
     if (railInfo.mode === "gutter") {
       wrap.style.left = `${railInfo.left}px`;
       wrap.style.top = `${railInfo.top}px`;
     }
 
-    const controller = {
-      idleLabel: "Connect",
-      isAlive: () => wrap.isConnected,
-      setState(kind, text) {
-        pillBtn.setAttribute("data-izz-state", kind);
-        pillBtn.textContent = text || "Connect";
-      }
-    };
-
-    C.bindInteractiveHandlers({
-      primaryEl: pillBtn,
-      siteKey: "instagram",
-      videoElResolver: () => video,
-      urlResolver: () => resolveInstagramVideoURL(video),
-      controller
-    });
-
     return wrap;
   }
 
   function buildInstagramPostButton(barInfo, video) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "izz-glass-pill izz-inline-pill izz-compact";
-    btn.setAttribute(MARKER_ATTR, "post-bar");
-    btn.setAttribute("data-izz-theme", barInfo.onDark ? "dark" : "light");
-    btn.style.marginLeft = "auto";
-    btn.title = "Connect Video to IZZ Menu Bar (Right-click for quality presets)";
-    btn.textContent = "Connect";
-
-    const controller = {
-      idleLabel: "Connect",
-      isAlive: () => btn.isConnected,
-      setState(kind, text) {
-        btn.setAttribute("data-izz-state", kind);
-        btn.textContent = text || "Connect";
-      }
-    };
-
-    C.bindInteractiveHandlers({
-      primaryEl: btn,
+    const { shell } = C.createConnectPill({
+      orientation: "landscape",
+      compact: true,
+      dark: barInfo.onDark,
       siteKey: "instagram",
       videoElResolver: () => video,
-      urlResolver: () => resolveInstagramVideoURL(video),
-      controller
+      urlResolver: () => resolveInstagramVideoURL(video)
     });
-
-    return btn;
+    shell.setAttribute(MARKER_ATTR, "post-bar");
+    shell.style.marginLeft = "auto";
+    return shell;
   }
 
   function update(cfg) {
@@ -272,7 +230,7 @@
       if (railInfo?.mode === "dom") {
         const existing = railInfo.rail.querySelector(`[${MARKER_ATTR}="reel-rail"]`);
         if (existing) {
-          existing.querySelector("button")?.setAttribute("data-izz-theme", railInfo.onDark ? "dark" : "light");
+          existing.querySelector(".izz-pill-shell")?.setAttribute("data-izz-theme", railInfo.onDark ? "dark" : "light");
           keep.add(existing);
         } else {
           const wrap = buildInstagramVerticalButton(railInfo, activeVideo, "reel-rail");
@@ -284,7 +242,7 @@
         if (existingGutter) {
           existingGutter.style.left = `${railInfo.left}px`;
           existingGutter.style.top = `${railInfo.top}px`;
-          existingGutter.querySelector("button")?.setAttribute("data-izz-theme", railInfo.onDark ? "dark" : "light");
+          existingGutter.querySelector(".izz-pill-shell")?.setAttribute("data-izz-theme", railInfo.onDark ? "dark" : "light");
           keep.add(existingGutter);
         } else {
           const wrap = buildInstagramVerticalButton(railInfo, activeVideo, "reel-gutter");
@@ -294,7 +252,6 @@
       }
     }
 
-    // Also attach inline horizontal pill on Feed / Profile post cards
     for (const video of visibleVideos) {
       if (findInstagramReelsRail(video)) continue;
       const postBar = findInstagramPostBar(video);

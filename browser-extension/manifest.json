@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "IZZ Video — Connect Video Companion",
-  "version": "2.2.0",
-  "description": "Apple Liquid Glass Connect Video companion for YouTube, Instagram, Facebook, TikTok, X & Web — zero video overlap.",
+  "version": "2.3.0",
+  "description": "Original Connect Video look with Apple transparent-border glass — landscape on YouTube/feeds & vertical on Instagram/TikTok.",
   "permissions": [
     "activeTab",
     "contextMenus",

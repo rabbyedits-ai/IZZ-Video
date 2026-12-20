@@ -948,6 +948,72 @@
     }
   }
 
+  function createConnectPill({
+    orientation = "landscape",
+    compact = false,
+    dark = true,
+    siteKey,
+    videoElResolver = () => null,
+    urlResolver = () => window.location.href,
+    supportsPlayerBar = false,
+    idleLabel = "Connect Video"
+  }) {
+    const shell = document.createElement("div");
+    shell.className =
+      `izz-pill-shell ${orientation === "vertical" ? "izz-vertical" : "izz-landscape"}` +
+      (compact ? " izz-compact" : "");
+    shell.setAttribute("data-izz-theme", dark ? "dark" : "light");
+    shell.setAttribute("data-izz-state", "idle");
+
+    const mainBtn = document.createElement("button");
+    mainBtn.type = "button";
+    mainBtn.className = "izz-pill-main";
+    mainBtn.title = "Connect Video to IZZ Menu Bar (or click ▾ for quality presets)";
+
+    const dot = document.createElement("span");
+    dot.className = "izz-pill-dot";
+
+    const labelEl = document.createElement("span");
+    labelEl.className = "izz-pill-text";
+    labelEl.textContent = idleLabel;
+
+    mainBtn.appendChild(dot);
+    mainBtn.appendChild(labelEl);
+
+    const chevBtn = document.createElement("button");
+    chevBtn.type = "button";
+    chevBtn.className = "izz-pill-chev";
+    chevBtn.title = "Export Presets, Preview & Streams";
+    chevBtn.textContent = "▾";
+
+    shell.appendChild(mainBtn);
+    shell.appendChild(chevBtn);
+
+    const controller = {
+      idleLabel,
+      isAlive: () => shell.isConnected,
+      setTheme(isDark) {
+        shell.setAttribute("data-izz-theme", isDark ? "dark" : "light");
+      },
+      setState(kind, text) {
+        shell.setAttribute("data-izz-state", kind);
+        labelEl.textContent = text || idleLabel;
+      }
+    };
+
+    bindInteractiveHandlers({
+      primaryEl: mainBtn,
+      menuTriggerEl: chevBtn,
+      siteKey,
+      videoElResolver,
+      urlResolver,
+      controller,
+      supportsPlayerBar
+    });
+
+    return { shell, mainBtn, chevBtn, controller };
+  }
+
   window.__IZZVideoCommon = {
     PRESETS,
     SITE_CATALOG,
@@ -967,6 +1033,7 @@
     grabFromAdapter,
     openPopoverMenu,
     closePopover,
-    bindInteractiveHandlers
+    bindInteractiveHandlers,
+    createConnectPill
   };
 })();
