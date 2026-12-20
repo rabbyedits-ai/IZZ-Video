@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "IZZ Video — Connect Video Companion",
-  "version": "2.0.0",
-  "description": "Connect videos, HLS (.m3u8), DASH & 4K/1080p/WAV streams silently into IZZ Video Menu Bar on macOS & Windows.",
+  "version": "2.1.0",
+  "description": "Site-native Connect Video integration for YouTube, Facebook, Instagram, X, TikTok & Web — connects silently to IZZ Video Menu Bar.",
   "permissions": [
     "activeTab",
     "contextMenus",
@@ -38,6 +38,12 @@
         "https://*/*"
       ],
       "js": [
+        "sites/common.js",
+        "sites/youtube.js",
+        "sites/facebook.js",
+        "sites/instagram.js",
+        "sites/social.js",
+        "sites/generic.js",
         "content.js"
       ],
       "css": [

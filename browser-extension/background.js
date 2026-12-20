@@ -6,7 +6,8 @@ const DEFAULT_SETTINGS = {
   defaultPreset: "bestMP4",
   autoStart: true,
   syncCookies: true,
-  showFloatingButton: true
+  showFloatingButton: true,
+  siteOverrides: {}
 };
 
 const PRESET_MENU_ITEMS = [
@@ -15,7 +16,9 @@ const PRESET_MENU_ITEMS = [
   { preset: "maxQuality", title: "4K / Max Ultra HD" },
   { preset: "proResMOV", title: "Apple ProRes 422 (.mov)" },
   { preset: "audioWAV", title: "Audio WAV (Lossless)" },
-  { preset: "audioMP3", title: "Audio MP3 (V0)" }
+  { preset: "audioFLAC", title: "Audio FLAC (Lossless)" },
+  { preset: "audioMP3", title: "Audio MP3 (320k V0)" },
+  { preset: "audioM4A", title: "Audio M4A (AAC)" }
 ];
 
 const SECOND_LEVEL_TLDS = new Set([
@@ -244,7 +247,7 @@ function updateActionBadge(tabId, count) {
   const text = count > 0 ? String(Math.min(count, 99)) : "";
   chrome.action.setBadgeText({ tabId, text }).catch(() => {});
   if (count > 0) {
-    chrome.action.setBadgeBackgroundColor({ tabId, color: "#D10737" }).catch(() => {});
+    chrome.action.setBadgeBackgroundColor({ tabId, color: "#FD4607" }).catch(() => {});
   }
 }
 

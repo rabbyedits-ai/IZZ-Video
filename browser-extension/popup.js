@@ -3,6 +3,11 @@ const tabTitleEl = document.getElementById("tab-title");
 const platformPill = document.getElementById("platform-pill");
 const statusDot = document.getElementById("status-dot");
 const statusText = document.getElementById("status-text");
+const siteCard = document.getElementById("site-card");
+const siteHeading = document.getElementById("site-heading");
+const siteModeBadge = document.getElementById("site-mode-badge");
+const siteDesc = document.getElementById("site-desc");
+const siteModesWrap = document.getElementById("site-modes");
 const streamsCard = document.getElementById("streams-card");
 const streamsHeading = document.getElementById("streams-heading");
 const streamsList = document.getElementById("streams-list");
@@ -18,22 +23,102 @@ const btnDownload = document.getElementById("btn-download");
 const btnPreview = document.getElementById("btn-preview");
 const feedbackEl = document.getElementById("feedback");
 
+const SITE_PROFILES = {
+  youtube: {
+    label: "YouTube",
+    hasNative: true,
+    supportsPlayerBar: true,
+    desc: "Watch: sits inside Like / Share pill row. Shorts: sits in vertical rail without covering video."
+  },
+  facebook: {
+    label: "Facebook",
+    hasNative: true,
+    supportsPlayerBar: false,
+    desc: "Reels: sits cleanly above Like on right rail. Feed / Watch: sits in Like / Comment / Share bar."
+  },
+  instagram: {
+    label: "Instagram",
+    hasNative: true,
+    supportsPlayerBar: false,
+    desc: "Reels: matches clean outline icon in right rail. Feed / Posts: sits beside Save / Share."
+  },
+  x: {
+    label: "X",
+    hasNative: true,
+    supportsPlayerBar: false,
+    desc: "Placed seamlessly inside each video tweet's action group beside Bookmark & Share."
+  },
+  tiktok: {
+    label: "TikTok",
+    hasNative: true,
+    supportsPlayerBar: false,
+    desc: "Placed natively at the top of TikTok's right-side circular action stack."
+  },
+  threads: {
+    label: "Threads",
+    hasNative: true,
+    supportsPlayerBar: false,
+    desc: "Placed cleanly inside Threads post action bar beside Share."
+  },
+  reddit: {
+    label: "Reddit",
+    hasNative: true,
+    supportsPlayerBar: false,
+    desc: "Placed inline in video post action bar beside Comments & Share."
+  },
+  linkedin: {
+    label: "LinkedIn",
+    hasNative: true,
+    supportsPlayerBar: false,
+    desc: "Placed inline in post social bar beside Like, Comment & Send."
+  },
+  vimeo: {
+    label: "Vimeo",
+    hasNative: true,
+    supportsPlayerBar: false,
+    desc: "Placed natively in Vimeo's below-player action bar."
+  },
+  twitch: {
+    label: "Twitch",
+    hasNative: true,
+    supportsPlayerBar: false,
+    desc: "Placed cleanly beside Channel Share / Clip bar below video."
+  },
+  generic: {
+    label: "Website",
+    hasNative: false,
+    supportsPlayerBar: false,
+    desc: "Docks cleanly above top-right video edge to avoid blocking video content."
+  }
+};
+
 let selectedPreset = "bestMP4";
 let currentTab = null;
 let sniffedStreams = [];
+let siteOverrides = {};
+
+function siteKeyForURL(url) {
+  const lower = (url || "").toLowerCase();
+  if (lower.includes("youtube.com") || lower.includes("youtu.be")) return "youtube";
+  if (lower.includes("facebook.com") || lower.includes("fb.watch")) return "facebook";
+  if (lower.includes("instagram.com")) return "instagram";
+  if (lower.includes("://x.com") || lower.includes(".x.com") || lower.includes("twitter.com")) return "x";
+  if (lower.includes("tiktok.com")) return "tiktok";
+  if (lower.includes("threads.net") || lower.includes("threads.com")) return "threads";
+  if (lower.includes("reddit.com")) return "reddit";
+  if (lower.includes("linkedin.com")) return "linkedin";
+  if (lower.includes("vimeo.com")) return "vimeo";
+  if (lower.includes("twitch.tv")) return "twitch";
+  return "generic";
+}
 
 function detectPlatform(url) {
   const lower = (url || "").toLowerCase();
   if (lower.includes(".m3u8")) return "HLS Stream";
   if (lower.includes(".mpd")) return "DASH Stream";
   if (/\.(mp4|webm|mov|m4v)(\?|$)/.test(lower)) return "Direct Video";
-  if (lower.includes("youtube.com") || lower.includes("youtu.be")) return "YouTube";
-  if (lower.includes("instagram.com")) return "Instagram";
-  if (lower.includes("facebook.com") || lower.includes("fb.watch")) return "Facebook";
-  if (lower.includes("x.com") || lower.includes("twitter.com")) return "X";
-  if (lower.includes("tiktok.com")) return "TikTok";
-  if (lower.includes("vimeo.com")) return "Vimeo";
-  if (lower.includes("reddit.com")) return "Reddit";
+  const key = siteKeyForURL(url);
+  if (key !== "generic") return SITE_PROFILES[key].label;
   try {
     return new URL(url).hostname.replace(/^www\./, "");
   } catch {
@@ -61,29 +146,87 @@ function showFeedback(text, isError = false) {
   feedbackEl.hidden = false;
 }
 
+function renderSiteCustomization() {
+  const activeUrl = urlInput.value.trim() || currentTab?.url || "";
+  const siteKey = siteKeyForURL(activeUrl);
+  const profile = SITE_PROFILES[siteKey] || SITE_PROFILES.generic;
+  const override = siteOverrides[siteKey] || {};
+  const defaultMode = profile.hasNative ? "native" : "edge";
+  const currentMode = override.mode || defaultMode;
+
+  siteHeading.textContent = `SITE: ${profile.label.toUpperCase()}`;
+  siteDesc.textContent = profile.desc;
+
+  const badgeMap = {
+    native: "NATIVE BAR",
+    playerBar: "PLAYER BAR",
+    edge: "EDGE DOCK",
+    hidden: "HIDDEN"
+  };
+  siteModeBadge.textContent = badgeMap[currentMode] || "NATIVE BAR";
+
+  while (siteModesWrap.firstChild) siteModesWrap.removeChild(siteModesWrap.firstChild);
+
+  const options = profile.hasNative
+    ? [
+        { id: "native", label: "Native UI" },
+        ...(profile.supportsPlayerBar ? [{ id: "playerBar", label: "Player Bar" }] : []),
+        { id: "edge", label: "Edge Dock" },
+        { id: "hidden", label: "Off", danger: true }
+      ]
+    : [
+        { id: "edge", label: "Edge Dock" },
+        { id: "hidden", label: "Off on Web", danger: true }
+      ];
+
+  for (const opt of options) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className =
+      "site-mode-btn" +
+      (currentMode === opt.id ? " selected" : "") +
+      (opt.danger ? " danger" : "");
+    btn.textContent = opt.label;
+    btn.addEventListener("click", async () => {
+      siteOverrides = {
+        ...siteOverrides,
+        [siteKey]: { ...(siteOverrides[siteKey] || {}), mode: opt.id }
+      };
+      await saveSettingPatch({ siteOverrides });
+      renderSiteCustomization();
+    });
+    siteModesWrap.appendChild(btn);
+  }
+}
+
 function renderStreamsList() {
   if (!sniffedStreams.length) {
     streamsCard.hidden = true;
-    streamsList.innerHTML = "";
+    while (streamsList.firstChild) streamsList.removeChild(streamsList.firstChild);
     return;
   }
 
   streamsCard.hidden = false;
   streamsHeading.textContent = `SNIFFED MEDIA STREAMS (${sniffedStreams.length})`;
-  streamsList.innerHTML = "";
+  while (streamsList.firstChild) streamsList.removeChild(streamsList.firstChild);
 
   const currentVal = urlInput.value.trim();
 
   if (currentTab?.url) {
     const autoBtn = document.createElement("button");
     autoBtn.className = "stream-chip" + (currentVal === currentTab.url ? " selected" : "");
-    autoBtn.innerHTML = `
-      <span class="stream-chip-name">Auto: Page URL + Stream Fallback</span>
-      <span class="stream-chip-kind">AUTO</span>
-    `;
+    const nSpan = document.createElement("span");
+    nSpan.className = "stream-chip-name";
+    nSpan.textContent = "Auto: Page URL + Stream Fallback";
+    const kSpan = document.createElement("span");
+    kSpan.className = "stream-chip-kind";
+    kSpan.textContent = "AUTO";
+    autoBtn.appendChild(nSpan);
+    autoBtn.appendChild(kSpan);
     autoBtn.addEventListener("click", () => {
       urlInput.value = currentTab.url;
       platformPill.textContent = detectPlatform(currentTab.url);
+      renderSiteCustomization();
       renderStreamsList();
     });
     streamsList.appendChild(autoBtn);
@@ -117,9 +260,7 @@ async function refreshHealth() {
   const health = await chrome.runtime.sendMessage({ type: "CHECK_HEALTH" });
   if (health?.online) {
     statusDot.classList.add("online");
-    statusText.textContent = health.queueCount > 0
-      ? `Connected • Q:${health.queueCount}`
-      : "App Connected";
+    statusText.textContent = health.queueCount > 0 ? `Connected • Q:${health.queueCount}` : "App Connected";
 
     if (health.stage === "downloading") {
       progressCard.hidden = false;
@@ -149,6 +290,7 @@ async function init() {
   ]);
 
   if (settings) {
+    siteOverrides = settings.siteOverrides || {};
     updateSelectedPresetUI(settings.defaultPreset || "bestMP4");
     toggleAutostart.checked = settings.autoStart !== false;
     toggleFloating.checked = settings.showFloatingButton !== false;
@@ -166,18 +308,20 @@ async function init() {
       tabId: currentTab.id
     });
     sniffedStreams = Array.isArray(streamResp?.streams) ? streamResp.streams : [];
-    renderStreamsList();
   } else {
     platformPill.textContent = "Paste URL";
     tabTitleEl.textContent = "Open any website with video or paste a link";
   }
 
+  renderSiteCustomization();
+  renderStreamsList();
   await refreshHealth();
   setInterval(refreshHealth, 1000);
 }
 
 urlInput.addEventListener("input", () => {
   platformPill.textContent = detectPlatform(urlInput.value);
+  renderSiteCustomization();
   renderStreamsList();
 });
 

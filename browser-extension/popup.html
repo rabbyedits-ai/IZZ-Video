@@ -14,9 +14,9 @@
         <div>
           <div class="title-row">
             <span class="title">IZZ Video</span>
-            <span class="badge">2.0</span>
+            <span class="badge">2.1</span>
           </div>
-          <div class="subtitle">@izzedits.ai</div>
+          <div class="subtitle">@izzedits.ai • Site-Native Mode</div>
         </div>
       </div>
 
@@ -41,10 +41,21 @@
       <div class="tab-title" id="tab-title">Current browser tab</div>
     </section>
 
+    <section class="card site-card" id="site-card">
+      <div class="label-row">
+        <span class="section-label" id="site-heading">SITE INTEGRATION</span>
+        <span class="site-badge" id="site-mode-badge">NATIVE UI</span>
+      </div>
+      <div class="site-desc" id="site-desc">
+        Automatically adapts button placement &amp; styling to match the active website.
+      </div>
+      <div class="site-modes" id="site-modes"></div>
+    </section>
+
     <section class="card" id="streams-card" hidden>
       <div class="label-row">
         <span class="section-label" id="streams-heading">SNIFFED MEDIA STREAMS (0)</span>
-        <span class="stream-hint">Pick stream or use Auto</span>
+        <span class="stream-hint">Pick stream or Auto</span>
       </div>
       <div class="streams-list" id="streams-list"></div>
     </section>
@@ -82,9 +93,17 @@
           <span class="preset-name">Audio WAV</span>
           <span class="preset-tag">PCM Lossless</span>
         </button>
+        <button class="preset-btn" data-preset="audioFLAC">
+          <span class="preset-name">Audio FLAC</span>
+          <span class="preset-tag">Lossless</span>
+        </button>
         <button class="preset-btn" data-preset="audioMP3">
           <span class="preset-name">Audio MP3</span>
           <span class="preset-tag">MP3 V0</span>
+        </button>
+        <button class="preset-btn" data-preset="audioM4A">
+          <span class="preset-name">Audio M4A</span>
+          <span class="preset-tag">AAC Audio</span>
         </button>
       </div>
     </section>
@@ -95,7 +114,7 @@
         <input type="checkbox" id="toggle-autostart" />
       </label>
       <label class="toggle-row">
-        <span>Show floating Connect Video bar</span>
+        <span>Enable Connect buttons on websites</span>
         <input type="checkbox" id="toggle-floating" />
       </label>
       <label class="toggle-row">
