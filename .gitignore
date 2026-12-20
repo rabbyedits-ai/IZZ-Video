@@ -1,0 +1,17 @@
+.DS_Store
+.build/
+.swiftpm/
+dist/
+Vendor/
+*.dmg
+/*.app
+*.exe
+*.zip
+windows/**/bin/
+windows/**/obj/
+windows/**/publish/
+windows/Vendor/
+windows/dist/
+*.xcuserstate
+xcuserdata/
+DerivedData/

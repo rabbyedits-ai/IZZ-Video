@@ -1,0 +1,69 @@
+name: Build Windows & Publish Release Assets
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'windows/**'
+      - 'browser-extension/**'
+      - '.github/workflows/build-windows.yml'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional existing GitHub Release tag (e.g. v2.0.0) to attach Windows assets to'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Fetch Windows standalone yt-dlp, ffmpeg, ffprobe & deno
+        shell: pwsh
+        run: ./windows/scripts/fetch-vendor-binaries.ps1
+
+      - name: Build, test & package Windows installer + portable zip
+        shell: pwsh
+        run: ./windows/scripts/build-windows.ps1
+
+      - name: Verify installer & portable outputs
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "windows/dist/IZZVideo-Windows-Setup.exe")) { throw "Missing IZZVideo-Windows-Setup.exe" }
+          if (-not (Test-Path "windows/dist/IZZVideo-Windows-Portable.zip")) { throw "Missing IZZVideo-Windows-Portable.zip" }
+          Get-FileHash "windows/dist/IZZVideo-Windows-Setup.exe", "windows/dist/IZZVideo-Windows-Portable.zip" -Algorithm SHA256
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: IZZVideo-Windows-x64
+          path: |
+            windows/dist/IZZVideo-Windows-Setup.exe
+            windows/dist/IZZVideo-Windows-Portable.zip
+
+      - name: Attach Windows assets to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event.inputs.release_tag }}" -ne "") { "${{ github.event.inputs.release_tag }}" } else { "${{ github.ref_name }}" }
+          Write-Host "Attaching Windows release assets to $tag..."
+          gh release upload $tag `
+            "windows/dist/IZZVideo-Windows-Setup.exe" `
+            "windows/dist/IZZVideo-Windows-Portable.zip" `
+            --clobber

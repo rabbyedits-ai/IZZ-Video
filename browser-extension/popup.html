@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IZZ Video Companion</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="IZZ Video" class="logo" />
+        <div>
+          <div class="title-row">
+            <span class="title">IZZ Video</span>
+            <span class="badge">2.0</span>
+          </div>
+          <div class="subtitle">@izzedits.ai</div>
+        </div>
+      </div>
+
+      <div class="status-pill" id="status-pill">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">Checking…</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="label-row">
+        <span class="section-label">TARGET PAGE OR STREAM URL</span>
+        <span class="platform-pill" id="platform-pill">Web</span>
+      </div>
+      <input
+        id="url-input"
+        class="url-input"
+        type="url"
+        placeholder="https://... (any video site or .m3u8/.mp4)"
+        spellcheck="false"
+      />
+      <div class="tab-title" id="tab-title">Current browser tab</div>
+    </section>
+
+    <section class="card" id="streams-card" hidden>
+      <div class="label-row">
+        <span class="section-label" id="streams-heading">SNIFFED MEDIA STREAMS (0)</span>
+        <span class="stream-hint">Pick stream or use Auto</span>
+      </div>
+      <div class="streams-list" id="streams-list"></div>
+    </section>
+
+    <section class="card" id="active-progress-card" hidden>
+      <div class="label-row">
+        <span class="section-label" id="active-stage-label">DOWNLOADING IN MENU BAR</span>
+        <span class="percent-text" id="active-percent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="active-progress-fill"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-label">EXPORT PRESET</div>
+      <div class="preset-grid" id="preset-grid">
+        <button class="preset-btn" data-preset="bestMP4">
+          <span class="preset-name">Best MP4</span>
+          <span class="preset-tag">H.264 Ready</span>
+        </button>
+        <button class="preset-btn" data-preset="hd1080">
+          <span class="preset-name">1080p HD</span>
+          <span class="preset-tag">Full HD</span>
+        </button>
+        <button class="preset-btn" data-preset="maxQuality">
+          <span class="preset-name">4K / Max</span>
+          <span class="preset-tag">4K / 8K MP4</span>
+        </button>
+        <button class="preset-btn" data-preset="proResMOV">
+          <span class="preset-name">ProRes 422</span>
+          <span class="preset-tag">.MOV Master</span>
+        </button>
+        <button class="preset-btn" data-preset="audioWAV">
+          <span class="preset-name">Audio WAV</span>
+          <span class="preset-tag">PCM Lossless</span>
+        </button>
+        <button class="preset-btn" data-preset="audioMP3">
+          <span class="preset-name">Audio MP3</span>
+          <span class="preset-tag">MP3 V0</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card toggles">
+      <label class="toggle-row">
+        <span>Auto-start silently in Menu Bar</span>
+        <input type="checkbox" id="toggle-autostart" />
+      </label>
+      <label class="toggle-row">
+        <span>Show floating Connect Video bar</span>
+        <input type="checkbox" id="toggle-floating" />
+      </label>
+      <label class="toggle-row">
+        <span>Sync site cookies &amp; Referer headers</span>
+        <input type="checkbox" id="toggle-cookies" />
+      </label>
+    </section>
+
+    <div class="actions">
+      <button class="btn-primary" id="btn-download">
+        <span>Connect Video</span>
+      </button>
+      <button class="btn-secondary" id="btn-preview" title="Send link to IZZ Video and preview without starting download">
+        Preview
+      </button>
+    </div>
+
+    <div class="feedback" id="feedback" hidden></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

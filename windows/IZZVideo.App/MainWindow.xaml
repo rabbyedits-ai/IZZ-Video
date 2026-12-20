@@ -1,0 +1,511 @@
+<Window x:Class="IZZVideo.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="IZZ Video"
+        Width="672"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Icon="pack://application:,,,/Assets/AppIcon.ico">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="46" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="14" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Border x:Name="RootBackdropBorder"
+            Background="{StaticResource BgWindow}"
+            BorderBrush="{StaticResource BorderHover}"
+            BorderThickness="1"
+            CornerRadius="14"
+            ClipToBounds="True">
+        <StackPanel>
+            <!-- HEADER BAR -->
+            <Border Height="46"
+                    Background="#59000000"
+                    BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Brand Mark -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="26" Height="26"
+                                BorderBrush="{StaticResource BorderSubtle}"
+                                BorderThickness="1"
+                                CornerRadius="7"
+                                ClipToBounds="True"
+                                Margin="0,0,8,0">
+                            <Image Source="pack://application:,,,/Assets/BrandLogo.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                        <TextBlock Text="IZZ Video" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                        <Border Background="{StaticResource AccentSignal}" CornerRadius="9" Padding="6,2" VerticalAlignment="Center">
+                            <TextBlock x:Name="StandaloneBadgeText" Text="2.0" FontFamily="Consolas" FontSize="9" FontWeight="Bold" Foreground="{StaticResource AccentForeground}" />
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Right Pills + Window Controls -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button x:Name="RunModeToggleBtn" Click="OnCycleRunModeClick" Margin="0,0,6,0" Padding="8,4" Style="{StaticResource FlatDarkButton}" ToolTip="Toggle Window Mode vs Tray Only Background Mode">
+                            <TextBlock x:Name="RunModeLabelText" Text="App + Tray" FontFamily="Consolas" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" />
+                        </Button>
+
+                        <Button x:Name="ThemeToggleBtn" Click="OnCycleThemeClick" Margin="0,0,6,0" Padding="8,4" Style="{StaticResource FlatDarkButton}" ToolTip="Switch Theme (Signal Glass / Apple Liquid Glass / Pure OLED)">
+                            <TextBlock x:Name="ThemeLabelText" Text="Signal Glass" FontFamily="Consolas" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentSignal}" />
+                        </Button>
+
+                        <Button x:Name="RoutesBtn" Click="OnFolderRoutingClick" Margin="0,0,6,0" Padding="8,4" Style="{StaticResource FlatDarkButton}" ToolTip="Configure Per-Quality Smart Folders (4K, 1080p, Audio, Thumbnails)">
+                            <TextBlock Text="Routes" FontFamily="Consolas" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" />
+                        </Button>
+
+                        <Button x:Name="BrowserBridgeBtn" Click="OnBrowserIntegrationClick" Margin="0,0,8,0" Padding="8,4" Style="{StaticResource FlatDarkButton}" ToolTip="Connect Video Browser Extension (127.0.0.1:47921)">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse x:Name="BridgeDot" Width="6" Height="6" Fill="{StaticResource SuccessGreen}" Margin="0,0,5,0" />
+                                <TextBlock Text="Connect" FontFamily="Consolas" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Tool LEDs -->
+                        <Ellipse x:Name="YtDlpDot" Width="6" Height="6" Fill="{StaticResource SuccessGreen}" Margin="0,0,4,0" ToolTip="yt-dlp ready" />
+                        <Ellipse x:Name="FfmpegDot" Width="6" Height="6" Fill="{StaticResource SuccessGreen}" Margin="0,0,10,0" ToolTip="ffmpeg ready" />
+
+                        <Button Click="OnMinimizeClick" Width="26" Height="26" Margin="0,0,4,0" Style="{StaticResource FlatDarkButton}" ToolTip="Minimize">
+                            <TextBlock Text="—" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                        </Button>
+                        <Button Click="OnCloseClick" Width="26" Height="26" Style="{StaticResource FlatDarkButton}" ToolTip="Hide to System Tray (keeps Connect Video listening)">
+                            <TextBlock Text="✕" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- BODY CONTENT -->
+            <StackPanel Margin="14,12,14,10">
+                <Border x:Name="MissingToolsBanner" Visibility="Collapsed" Background="#1FFBBF24" BorderBrush="#59FBBF24" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,10">
+                    <TextBlock x:Name="MissingToolsText" Foreground="{StaticResource TextPrimary}" FontSize="11.5" TextWrapping="Wrap" />
+                </Border>
+
+                <!-- URL INPUT CARD -->
+                <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="9" Height="36" Padding="10,0" Margin="0,0,8,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="🔗" FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <Grid Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBox x:Name="UrlTextBox"
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 Foreground="{StaticResource TextPrimary}"
+                                                 CaretBrush="{StaticResource AccentSignal}"
+                                                 FontSize="12.5"
+                                                 VerticalContentAlignment="Center"
+                                                 TextChanged="OnUrlTextChanged"
+                                                 KeyDown="OnUrlKeyDown" />
+                                        <TextBlock x:Name="UrlPlaceholder"
+                                                   Text="Paste link from YouTube, Instagram, X, TikTok, Vimeo, .m3u8..."
+                                                   Foreground="{StaticResource TextMuted}"
+                                                   FontSize="12"
+                                                   IsHitTestVisible="False"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Button x:Name="ClearUrlBtn" Grid.Column="2" Content="✕" Visibility="Collapsed" Click="OnClearUrlClick" Width="24" Height="24" Style="{StaticResource FlatDarkButton}" BorderThickness="0" Background="Transparent" FontSize="10.5" ToolTip="Clear URL" />
+                                    <Button x:Name="PasteBtn" Grid.Column="3" Content="📋" Click="OnPasteClick" Width="26" Height="24" Style="{StaticResource FlatDarkButton}" BorderThickness="0" Background="Transparent" FontSize="11.5" ToolTip="Paste Link &amp; Instant Preview" Margin="2,0,0,0" />
+                                </Grid>
+                            </Border>
+
+                            <Button x:Name="FetchBtn" Grid.Column="1" Click="OnFetchClick" Height="36" Padding="14,0" Style="{StaticResource FlatDarkButton}">
+                                <TextBlock x:Name="FetchBtnText" Text="Preview" FontSize="12.5" FontWeight="SemiBold" />
+                            </Button>
+                        </Grid>
+
+                        <DockPanel Margin="2,8,2,0">
+                            <TextBlock Text="Instant preview on paste • Extension grabs silently in System Tray" FontSize="10.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+                            <CheckBox x:Name="ClipboardWatchCheckBox" Content="Clipboard Watch" Checked="OnClipboardWatchChanged" Unchecked="OnClipboardWatchChanged" FontSize="10.5" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Right" ToolTip="Automatically detect &amp; preview copied video URLs" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- VIDEO PREVIEW CARD -->
+                <Border x:Name="PreviewLoadingCard" Visibility="Collapsed" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="11" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="156" Height="88" Background="{StaticResource BgInput}" CornerRadius="9" Margin="0,0,12,0">
+                            <TextBlock Text="⏳" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Instant Preview Resolving..." FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                            <TextBlock Text="Fetching thumbnail, title, resolutions, codecs &amp; smart route" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="PreviewMetaCard" Visibility="Collapsed" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="11" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="156" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Width="156" Height="88" Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
+                            <Grid>
+                                <Image x:Name="ThumbnailImageControl" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                <Button x:Name="ThumbDownloadBtn" Click="OnDownloadThumbnailClick" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="5" Padding="6,2" Style="{StaticResource SignalPrimaryButton}" ToolTip="Download high-res JPG Thumbnail">
+                                    <TextBlock x:Name="ThumbBtnLabel" Text="Thumb JPG" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource AccentForeground}" />
+                                </Button>
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="5" Background="#D0000000" CornerRadius="4" Padding="5,2">
+                                    <TextBlock x:Name="DurationText" Text="--:--" FontFamily="Consolas" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                <Border Background="{StaticResource AccentSignal}" CornerRadius="8" Padding="7,2" Margin="0,0,6,0">
+                                    <TextBlock x:Name="PlatformText" Text="Video" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource AccentForeground}" />
+                                </Border>
+                                <Border x:Name="ResolutionBadge" Background="{StaticResource AccentSignalSoft}" CornerRadius="8" Padding="7,2" Margin="0,0,5,0">
+                                    <TextBlock x:Name="ResolutionText" Text="1080p HD" FontFamily="Consolas" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                                </Border>
+                                <Border x:Name="CodecBadge" Visibility="Collapsed" Background="#16FFFFFF" CornerRadius="8" Padding="7,2" Margin="0,0,5,0">
+                                    <TextBlock x:Name="CodecText" Text="H.264" FontFamily="Consolas" FontSize="9.5" Foreground="{StaticResource TextSecondary}" />
+                                </Border>
+                                <Border x:Name="SizeBadge" Visibility="Collapsed" Background="#16FFFFFF" CornerRadius="8" Padding="7,2">
+                                    <TextBlock x:Name="EstimatedSizeText" Text="" FontFamily="Consolas" FontSize="9.5" Foreground="{StaticResource TextSecondary}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock x:Name="VideoTitleText" Text="Video Title" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" MaxHeight="38" TextWrapping="Wrap" />
+                            <TextBlock x:Name="UploaderText" Text="" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="PreviewRouteText" Text="Route → Default" FontFamily="Consolas" FontSize="10" Foreground="{StaticResource AccentSignal}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="FetchErrorCard" Visibility="Collapsed" Background="#14F87171" BorderBrush="#55F87171" BorderThickness="1" CornerRadius="12" Padding="11" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Text="Could Not Fetch Video Info" FontSize="12" FontWeight="Bold" Foreground="{StaticResource ErrorRed}" />
+                            <TextBlock x:Name="FetchErrorText" FontSize="11" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="FetchUseCookiesBtn" Content="Use cookies.txt" Click="OnUseCookiesFileClick" Style="{StaticResource FlatDarkButton}" Padding="9,5" FontSize="11" Margin="0,0,6,0" Visibility="Collapsed" />
+                            <Button Content="Retry" Click="OnFetchClick" Style="{StaticResource SignalPrimaryButton}" Padding="10,5" FontSize="11" FontWeight="Bold" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- CONTROLS CARD -->
+                <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,7">
+                            <TextBlock Text="CREATOR EXPORT PRESET" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="AllFormatsComboBox" SelectionChanged="OnAllFormatsChanged" Width="170" Height="24" FontSize="10.5" Background="{StaticResource BgInput}" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderSubtle}" HorizontalAlignment="Right">
+                                <ComboBox.ItemContainerStyle>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="Background" Value="#121214" />
+                                        <Setter Property="Foreground" Value="#FEFEFD" />
+                                    </Style>
+                                </ComboBox.ItemContainerStyle>
+                            </ComboBox>
+                        </DockPanel>
+
+                        <UniformGrid Columns="3" Rows="2" Margin="0,0,0,10">
+                            <Button x:Name="PresetBestMp4Btn" Tag="bestMP4" Click="OnSelectPresetClick" Margin="0,0,4,4" Padding="9,7" HorizontalContentAlignment="Left" Style="{StaticResource FlatDarkButton}">
+                                <StackPanel>
+                                    <TextBlock Text="Best MP4" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                                    <TextBlock Text="H.264 + AAC" FontFamily="Consolas" FontSize="9.5" Foreground="{StaticResource TextSecondary}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="Preset1080pBtn" Tag="hd1080" Click="OnSelectPresetClick" Margin="2,0,2,4" Padding="9,7" HorizontalContentAlignment="Left" Style="{StaticResource FlatDarkButton}">
+                                <StackPanel>
+                                    <TextBlock Text="1080p HD" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                                    <TextBlock Text="NLE Ready" FontFamily="Consolas" FontSize="9.5" Foreground="{StaticResource TextSecondary}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="PresetMax4KBtn" Tag="maxQuality" Click="OnSelectPresetClick" Margin="4,0,0,4" Padding="9,7" HorizontalContentAlignment="Left" Style="{StaticResource FlatDarkButton}">
+                                <StackPanel>
+                                    <TextBlock Text="4K / Max" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                                    <TextBlock Text="Ultra HD MP4" FontFamily="Consolas" FontSize="9.5" Foreground="{StaticResource TextSecondary}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="PresetProResBtn" Tag="proResMOV" Click="OnSelectPresetClick" Margin="0,2,4,0" Padding="9,7" HorizontalContentAlignment="Left" Style="{StaticResource FlatDarkButton}">
+                                <StackPanel>
+                                    <TextBlock Text="ProRes 422" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                                    <TextBlock Text=".MOV Master" FontFamily="Consolas" FontSize="9.5" Foreground="{StaticResource TextSecondary}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="PresetWavBtn" Tag="audioWAV" Click="OnSelectPresetClick" Margin="2,2,2,0" Padding="9,7" HorizontalContentAlignment="Left" Style="{StaticResource FlatDarkButton}">
+                                <StackPanel>
+                                    <TextBlock Text="Audio WAV" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                                    <TextBlock Text="PCM Lossless" FontFamily="Consolas" FontSize="9.5" Foreground="{StaticResource TextSecondary}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="PresetMp3Btn" Tag="audioMP3" Click="OnSelectPresetClick" Margin="4,2,0,0" Padding="9,7" HorizontalContentAlignment="Left" Style="{StaticResource FlatDarkButton}">
+                                <StackPanel>
+                                    <TextBlock Text="Audio MP3" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                                    <TextBlock Text="MP3 V0 320k" FontFamily="Consolas" FontSize="9.5" Foreground="{StaticResource TextSecondary}" />
+                                </StackPanel>
+                            </Button>
+                        </UniformGrid>
+
+                        <Rectangle Height="1" Fill="{StaticResource BorderSubtle}" Margin="0,0,0,9" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="155" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="COOKIES" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,5" />
+                                <ComboBox x:Name="CookiesComboBox" SelectionChanged="OnCookieBrowserChanged" Height="32" Background="{StaticResource BgInput}" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderSubtle}">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style TargetType="ComboBoxItem">
+                                            <Setter Property="Background" Value="#121214" />
+                                            <Setter Property="Foreground" Value="#FEFEFD" />
+                                            <Setter Property="Padding" Value="8,5" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <DockPanel Margin="0,0,0,5">
+                                    <TextBlock x:Name="ActiveRouteLabel" Text="DESTINATION (VIDEO FOLDER)" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentSignal}" />
+                                    <Button Content="Configure 4K/1080p/Audio..." Click="OnFolderRoutingClick" Background="Transparent" BorderThickness="0" Padding="0" Foreground="{StaticResource AccentSignal}" FontSize="10" FontWeight="SemiBold" Cursor="Hand" HorizontalAlignment="Right" />
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Height="32" Padding="10,0">
+                                        <TextBlock x:Name="OutputFolderText" Text="~\Downloads" FontFamily="Consolas" FontSize="11.5" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </Border>
+                                    <Button Grid.Column="1" Content="Set..." Click="OnBrowseActiveRouteClick" Height="32" Padding="10,0" Margin="6,0,0,0" Style="{StaticResource FlatDarkButton}" FontSize="11.5" />
+                                    <Button Grid.Column="2" Content="Open" Click="OnOpenFolderClick" Height="32" Padding="10,0" Margin="6,0,0,0" Style="{StaticResource FlatDarkButton}" FontSize="11.5" />
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- COLLAPSIBLE CREATOR PRO TOOLS -->
+                        <Border Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="9" Margin="0,9,0,0" Padding="9,6">
+                            <StackPanel>
+                                <Button Click="OnToggleProToolsClick" Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand" HorizontalContentAlignment="Stretch">
+                                    <DockPanel>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock x:Name="ProToolsChevron" Text="▸" FontSize="10.5" Foreground="{StaticResource AccentSignal}" Margin="0,0,6,0" />
+                                            <TextBlock Text="CREATOR PRO TOOLS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" />
+                                        </StackPanel>
+                                        <TextBlock Text="Trim Clip • SponsorBlock • Subtitles • Streams • Templates" FontSize="10" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Right" />
+                                    </DockPanel>
+                                </Button>
+
+                                <StackPanel x:Name="ProToolsBody" Visibility="Collapsed" Margin="0,8,0,2">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,7">
+                                        <CheckBox x:Name="TrimCheckBox" Content="Trim Clip" Checked="OnCustomizationChanged" Unchecked="OnCustomizationChanged" Foreground="{StaticResource TextPrimary}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBox x:Name="TrimStartBox" Width="62" Height="23" TextChanged="OnCustomizationTextChanged" Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderSubtle}" Padding="5,2" FontFamily="Consolas" FontSize="11" ToolTip="Start (e.g. 00:30)" />
+                                        <TextBlock Text="→" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="5,0" />
+                                        <TextBox x:Name="TrimEndBox" Width="62" Height="23" TextChanged="OnCustomizationTextChanged" Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderSubtle}" Padding="5,2" FontFamily="Consolas" FontSize="11" ToolTip="End (e.g. 01:45)" />
+                                        <CheckBox x:Name="ExactCutCheckBox" Content="Exact Cut" Checked="OnCustomizationChanged" Unchecked="OnCustomizationChanged" Foreground="{StaticResource TextSecondary}" FontSize="10.5" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                    </StackPanel>
+
+                                    <Grid Margin="0,0,0,7">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                            <TextBlock Text="SponsorBlock:" FontSize="10.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                            <ComboBox x:Name="SponsorBlockCombo" SelectionChanged="OnCustomizationChanged" Width="170" Height="24" FontSize="10.5" Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                            <TextBlock Text="Subtitles:" FontSize="10.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                            <ComboBox x:Name="SubtitlesCombo" SelectionChanged="OnCustomizationChanged" Width="155" Height="24" FontSize="10.5" Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <DockPanel Margin="0,0,0,5">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox x:Name="ChaptersCheckBox" Content="Chapters" Checked="OnCustomizationChanged" Unchecked="OnCustomizationChanged" Foreground="{StaticResource TextSecondary}" FontSize="10.5" Margin="0,0,10,0" />
+                                            <CheckBox x:Name="MetadataCheckBox" Content="Metadata" Checked="OnCustomizationChanged" Unchecked="OnCustomizationChanged" Foreground="{StaticResource TextSecondary}" FontSize="10.5" Margin="0,0,10,0" />
+                                            <CheckBox x:Name="SaveThumbCheckBox" Content="Auto-Save Thumb JPG" Checked="OnCustomizationChanged" Unchecked="OnCustomizationChanged" Foreground="{StaticResource TextSecondary}" FontSize="10.5" Margin="0,0,10,0" />
+                                            <TextBlock Text="Streams:" FontSize="10.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                            <ComboBox x:Name="StreamsCountCombo" SelectionChanged="OnCustomizationChanged" Width="54" Height="22" FontSize="10.5" Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" />
+                                        </StackPanel>
+                                        <Button x:Name="UpdateEngineBtn" Content="Update yt-dlp" Click="OnUpdateYtDlpClick" Style="{StaticResource FlatDarkButton}" Padding="8,3" FontSize="10" HorizontalAlignment="Right" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock x:Name="CookieHelperTextBlock" Text="" FontSize="10.5" Foreground="{StaticResource TextSecondary}" Margin="0,7,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- PROGRESS / RESULT / CTA -->
+                <Border x:Name="ProgressCardBorder" Visibility="Collapsed" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHover}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock x:Name="StageTextBlock" Text="Preparing..." FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                            <TextBlock x:Name="PercentTextBlock" Text="0%" FontFamily="Consolas" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource AccentSignal}" HorizontalAlignment="Right" />
+                        </DockPanel>
+                        <ProgressBar x:Name="DownloadProgressBar" Height="7" Minimum="0" Maximum="100" Foreground="{StaticResource AccentSignal}" Background="{StaticResource BgInput}" BorderThickness="0" />
+                        <DockPanel Margin="0,8,0,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="SpeedTextBlock" Text="SPEED: --" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,0,14,0" />
+                                <TextBlock x:Name="EtaTextBlock" Text="ETA: --" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,0,14,0" />
+                                <TextBlock x:Name="SizeTextBlock" Text="" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                            </StackPanel>
+                            <Button Content="Cancel" Click="OnCancelClick" Style="{StaticResource FlatDarkButton}" Padding="10,4" FontSize="11" HorizontalAlignment="Right" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="CompletedBanner" Visibility="Collapsed" Background="#1A34D399" BorderBrush="#5534D399" BorderThickness="1" CornerRadius="11" Padding="11" Margin="0,0,0,10">
+                    <DockPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Download Complete ✓" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource SuccessGreen}" />
+                            <TextBlock x:Name="CompletedFileText" Text="" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" MaxWidth="440" />
+                        </StackPanel>
+                        <Button Content="Open Folder" Click="OnOpenFolderClick" Style="{StaticResource SignalPrimaryButton}" Padding="11,6" FontSize="11.5" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+
+                <Border x:Name="FailedBanner" Visibility="Collapsed" Background="#1AF87171" BorderBrush="#55F87171" BorderThickness="1" CornerRadius="11" Padding="11" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Text="Download Failed" FontSize="12" FontWeight="Bold" Foreground="{StaticResource ErrorRed}" />
+                            <TextBlock x:Name="FailedErrorText" FontSize="11.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="FailedUseCookiesBtn" Content="Use cookies.txt" Click="OnUseCookiesFileClick" Style="{StaticResource FlatDarkButton}" Padding="9,5" FontSize="11" Margin="0,0,6,0" Visibility="Collapsed" />
+                            <Button Content="View Logs" Click="OnViewLogsClick" Style="{StaticResource FlatDarkButton}" Padding="9,5" FontSize="11" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- SIGNAL ORANGE CTA (BLACK TEXT RULE) -->
+                <Button x:Name="PrimaryDownloadBtn" Click="OnStartDownloadClick" Height="44" Style="{StaticResource SignalPrimaryButton}" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="PrimaryDownloadLabel" Text="Download Best MP4" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource AccentForeground}" />
+                        <TextBlock x:Name="PrimaryDownloadBadge" Text=" • H.264 + AAC" FontFamily="Consolas" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentForeground}" Opacity="0.82" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <!-- QUEUE PANEL -->
+                <Border x:Name="QueuePanelBorder" Visibility="Collapsed" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="11" Padding="10" Margin="0,0,0,10">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock x:Name="QueueHeadingText" Text="QUEUED (0)" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="DownloadNextBtn" Content="Download Next" Click="OnDownloadNextClick" Style="{StaticResource FlatDarkButton}" Padding="8,3" FontSize="10.5" Margin="0,0,6,0" />
+                                <Button Content="Clear Queue" Click="OnClearQueueClick" Style="{StaticResource FlatDarkButton}" Padding="8,3" FontSize="10.5" />
+                            </StackPanel>
+                        </DockPanel>
+                        <ItemsControl x:Name="QueueItemsControl">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BgInput}" CornerRadius="7" Padding="8,5" Margin="0,2">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding SourceLabel}" FontFamily="Consolas" FontSize="10" Foreground="{StaticResource AccentSignal}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Url}" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" MaxWidth="470" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- HISTORY & LOGS DRAWER -->
+                <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="11" ClipToBounds="True">
+                    <StackPanel>
+                        <DockPanel Height="34" Margin="11,0">
+                            <Button Click="OnToggleLogsClick" Background="Transparent" BorderThickness="0" Cursor="Hand" HorizontalContentAlignment="Left" Style="{StaticResource FlatDarkButton}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="LogChevronText" Text="▸" FontSize="11" Foreground="{StaticResource AccentSignal}" Margin="0,0,7,0" />
+                                    <TextBlock Text="History &amp; Logs" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Margin="0,0,8,0" />
+                                    <Border Background="#18FFFFFF" CornerRadius="8" Padding="6,1">
+                                        <TextBlock x:Name="LogCountText" Text="0" FontFamily="Consolas" FontSize="10" Foreground="{StaticResource TextSecondary}" />
+                                    </Border>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel x:Name="LogActionsPanel" Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button x:Name="HistoryTabBtn" Content="History" Click="OnShowHistoryTabClick" Style="{StaticResource FlatDarkButton}" Padding="8,3" FontSize="10.5" Margin="0,0,4,0" />
+                                <Button x:Name="LogsTabBtn" Content="Logs" Click="OnShowLogsTabClick" Style="{StaticResource FlatDarkButton}" Padding="8,3" FontSize="10.5" Margin="0,0,6,0" />
+                                <Button Content="Copy" Click="OnCopyLogsClick" Style="{StaticResource FlatDarkButton}" Padding="7,3" FontSize="10.5" Margin="0,0,4,0" />
+                                <Button Content="Clear" Click="OnClearLogsClick" Style="{StaticResource FlatDarkButton}" Padding="7,3" FontSize="10.5" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border x:Name="LogBodyBorder" Visibility="Collapsed" Background="{StaticResource BgTerminal}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" Height="142">
+                            <Grid>
+                                <ScrollViewer x:Name="HistoryScrollViewer" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl x:Name="HistoryItemsControl" Padding="9">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{StaticResource BgCard}" CornerRadius="7" Padding="8,5" Margin="0,2">
+                                                    <DockPanel>
+                                                        <TextBlock Text="{Binding PresetLabel}" FontFamily="Consolas" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource AccentSignal}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                        <Button Content="Reveal" Tag="{Binding}" Click="OnRevealHistoryClick" Style="{StaticResource FlatDarkButton}" Padding="7,2" FontSize="10" HorizontalAlignment="Right" />
+                                                        <TextBlock Text="{Binding Title}" FontSize="11" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+
+                                <ScrollViewer x:Name="LogScrollViewer" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl x:Name="LogItemsControl" Padding="10">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Message}" FontFamily="Consolas" FontSize="10.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,1" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- FOOTER -->
+                <DockPanel Margin="2,8,2,0">
+                    <Button Click="OnCreatorInstagramClick" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" Padding="9,3" Style="{StaticResource FlatDarkButton}" ToolTip="Open @izzedits.ai on Instagram">
+                        <TextBlock Text="by @izzedits.ai" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" />
+                    </Button>
+                    <TextBlock Text="IZZ Video v2.0 • Windows (x64)" FontFamily="Consolas" FontSize="10" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </DockPanel>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

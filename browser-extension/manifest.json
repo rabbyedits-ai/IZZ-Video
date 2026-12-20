@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "IZZ Video — Connect Video Companion",
+  "version": "2.0.0",
+  "description": "Connect videos, HLS (.m3u8), DASH & 4K/1080p/WAV streams silently into IZZ Video Menu Bar on macOS & Windows.",
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "storage",
+    "cookies",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "IZZ Video — Connect Video",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
